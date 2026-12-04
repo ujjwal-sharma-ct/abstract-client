@@ -341,7 +341,7 @@
   function s6Desc(v) { if (!v || !v.dayStatus) return 'Not set'; return v.dayStatus + (v.hours ? ' ' + v.hours + ' h' : '') + (v.shiftName ? ' · ' + v.shiftName : '') + (v.absencePay ? ' · ' + v.absencePay : ''); }
   function s6Banner(x) {
     var inv = x.invoice, ag = x.source === 'Agency-sourced';
-    var link = inv ? '<a class="' + C.link + '" href="' + (ABS ? 'abstract' : 'client') + '.money.invoice-detail.html?id=' + esc(inv.id) + '">' + esc(inv.number) + '</a>' + ' (' + S3.fmtDate(inv.issueDate) + ')' : 'its client invoice';
+    var link = inv ? '<a class="' + C.link + '" href="' + (ABS ? 'abstract' : 'client') + '.money.invoice-detail.html?id=' + esc(inv.id) + '">' + esc(inv.number) + '</a>' + ' (' + S6.date(inv.issueDate) + ')' : 'its client invoice';   // the slice 6 date, "7 Oct 2026" (R4-P-12)
     var lead = x.status === 'Adjusted' ? '<strong>Adjusted</strong> after it was invoiced on ' + link + '.' : '<strong>Invoiced</strong> on ' + link + '.';
     return ui3.banner('info', lead + (ABS ? ' The week is closed: a correction is an adjustment, and its difference rides the next run’s credit or debit note' + (ag ? ' and the agency’s next self-bill' : '') + '.' : ' Abstract corrects an invoiced week; a correction appears on a credit or debit note.'));
   }
@@ -368,7 +368,7 @@
         if (ABS && a.agencySelfBillId) { var sb = S6.selfBill ? S6.selfBill(a.agencySelfBillId) : null; carried.push('<a class="' + C.link + ' text-xs" href="abstract.money.self-bill-detail.html?id=' + esc(a.agencySelfBillId) + '"><i class="fa-solid fa-file-invoice-dollar mr-1" aria-hidden="true"></i>Self-bill ' + esc(sb ? sb.selfBillNumber : a.agencySelfBillId) + '</a>'); }
         if (!a.noteId) carried.push('<span class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>' + nextTxt + '</span>');
         var ag = a.bookingSource === 'Agency-sourced';
-        return '<li class="py-3 first:pt-0 last:pb-0"><div class="flex flex-wrap items-baseline justify-between gap-2"><p class="text-xs text-slate-600">' + (ABS ? 'By ' + esc(a.createdByName || 'Abstract') : 'By Abstract') + ' on ' + S3.fmtDateTime(a.createdAt) + '</p><div class="flex flex-wrap gap-x-3 gap-y-1">' + carried.join('') + '</div></div>' +
+        return '<li class="py-3 first:pt-0 last:pb-0"><div class="flex flex-wrap items-baseline justify-between gap-2"><p class="text-xs text-slate-600">' + (ABS ? 'By ' + esc(a.createdByName || 'Abstract') : 'By Abstract') + ' on ' + S6.dateTime(a.createdAt) + '</p><div class="flex flex-wrap gap-x-3 gap-y-1">' + carried.join('') + '</div></div>' +
           ((a.days || []).length ? '<ul class="mt-1.5 flex flex-col gap-0.5">' + a.days.map(function (dd) { return '<li class="text-sm text-slate-800"><span class="font-semibold">' + fmtDay(dd.date) + ':</span> ' + esc(s6Desc(dd.before)) + ' <i class="fa-solid fa-arrow-right text-[10px] text-slate-400 mx-1" aria-label="changed to"></i> ' + esc(s6Desc(dd.after)) + '</li>'; }).join('') + '</ul>' : '<p class="text-sm text-slate-800 mt-1.5">' + (a.dates || [a.date]).map(fmtDay).join(', ') + '</p>') +
           '<p class="text-sm text-slate-600 mt-1.5"><span class="sr-only">Reason: </span>“' + esc(a.reason) + '”</p>' +
           '<dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2.5 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">' + fig('Charge', a.chargeDeltaTotal) + (ABS ? (ag ? fig('Agency pay', a.payDeltaTotal) : fig('Worker pay', a.workerPayDeltaTotal)) + fig('Margin', a.marginDeltaTotal) : '') + '</dl></li>';

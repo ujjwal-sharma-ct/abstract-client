@@ -55,7 +55,7 @@
         }
     </style>
 </head>
-<body class="h-full m-0 p-0 overflow-hidden antialiased text-gray-800 flex bg-[#F3F4F6]" data-s6-page data-s1-states="default loading empty error validation denied large dispute disputed conflict viewer">
+<body class="h-full m-0 p-0 overflow-hidden antialiased text-gray-800 flex bg-[#F3F4F6]" data-s6-page data-s1-states="default loading empty error validation denied large dispute disputed conflict viewer unit">
 
     <!-- Sidebar Navigation -->
     <!-- below 1024 px the sidebar is a drawer (S3.mobileNav), as on the slice 5 directory (design D7, approved 2026-11-16) -->
@@ -223,7 +223,6 @@
                                 <label for="f-status" class="sr-only">Status</label>
                                 <select id="f-status" class="appearance-none block w-40 pl-3 pr-10 py-2 border border-gray-300 rounded-md text-sm leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-blue focus:border-blue text-navy font-medium">
                                     <option value="">All Statuses</option>
-                                    <option>Generated</option>
                                     <option>Sent</option>
                                     <option>Paid</option>
                                     <option>Disputed</option>
@@ -458,33 +457,38 @@
    and pager stay in the file for the full product. No payment control, no list export, no bulk download, no search (none is in
    the contract: data-s7-later). A client reads charge figures only: no pay figure, source, run or warning is in its copy.
    Dispute: the whole invoice, from Sent or Paid, behind a ConfirmDialog with a required reason of up to 2,000 characters.
-   States: loading, empty, error, denied / viewer (the 403 answer), large (48, 20 a page), dispute and disputed (a page-local
-   Sent copy of ACM-00041: in the seed it is Generated until Abstract sends it), validation (the reason's limit), conflict (412). */
+   States: loading, empty, error, denied / viewer (the shell's 403 answer, Invoices absent from the menu), large (40: the
+   seed's sent invoices and the weeks before, numbered below them, 20 a page; never a Generated one — a client reads an
+   invoice once Abstract has sent it, R4-D-1), dispute and disputed (a page-local Sent copy of ACM-00041: in the seed it is
+   Generated until Abstract sends it), validation (the reason's limit), conflict (412), unit (a manager at London Gateway:
+   the invoices whose grouping node is in the manager's subtree, TSD §3.3.1's scoping; Acme is billed as one organisation). */
 (function(){
  var st='default',page=1,PAGE=20,esc=S6.esc,$=function(i){return document.getElementById(i);};
  var kpiOrig={};document.querySelectorAll('[data-kpi]').forEach(function(e){kpiOrig[e.dataset.kpi]=e.innerHTML;});
  var unitOrig=$('f-unit').innerHTML,staged=null;
- var navLink=document.querySelector('#sidebar a[href="client.money.invoices.html"]');
  function sh(id,on){var e=$(id);if(!e)return;if(id==='iv-denied'||id==='iv-banner')e.hidden=!on;else e.style.display=on?'':'none';}   // the two blocks above the cards toggle the hidden attribute, so space-y skips them
  // the staged copy for the dispute states: ACM-00041 as if Abstract had sent it on 8 Oct
  function stage(status){var i=S6.invoiceUnsent('inv-41');if(!i)return null;i.status=status==='Disputed'?'Disputed':'Sent';i.sentAt='2026-10-08T09:30:00';if(status==='Disputed')i.dispute={reason:'Kofi Mensah’s two paid absence days are not ours to pay: the site was open on both.',by:'u-rachel',byName:'Rachel Green',at:'2026-10-10T10:05:00',party:'client'};return i;}
  function data(){
   if(st==='empty')return[];
   if(st==='large')return largeAcme();
+  if(st==='unit')return S6.invoices().filter(inUnit);
   var all=S6.invoices();
   if(staged)all=[staged].concat(all.filter(function(i){return i.id!==staged.id;}));   // the staged copy stands for ACM-00041 once sent
   var fs=$('f-status').value,fu=$('f-unit').value;
   return all.filter(function(i){return(!fs||i.status===fs)&&(!fu||i.orgNodeName===fu);});
  }
- // the large state: the copy's generator mixes in another client's invoices, which a client never reads, so the page
- // renumbers every row as Acme's own (page-local; to move into the client copy of slice6-proto.js)
- function largeAcme(){return S6.large.invoices(48).map(function(i,n){i.clientId='acme';i.clientName='Acme Logistics';i.orgNodeName='Acme Logistics';i.poReference=n%9===4?null:'PO-4471';i.invoiceNumber='ACM-'+('0000'+(88-n)).slice(-5);return i;});}
+ // the large state: the client's own sent invoices, then the copy's generated history numbered below them (ACM-00038 down)
+ function largeAcme(){return S6.invoices().concat(S6.large.invoices().map(function(i,n){i.poReference=n%9===4?null:'PO-4471';return i;}));}
+ // a manager scoped to London Gateway reads an invoice whose grouping node is London Gateway or under it; Acme's invoices are
+ // billed to the whole organisation (its root), so none is in that subtree
+ var UNIT='London Gateway';function inUnit(i){return i.orgNodeName===UNIT;}
  function canDispute(i){return i.status==='Sent'||i.status==='Paid';}
  function why(i){return i.status==='Disputed'?S6.why.disputeOpen:i.status==='Generated'?S6.why.disputeNotSent:i.status==='Credited'?'Dispute is not available on a credited invoice.':'';}
  function pdf(i){
   if(i.documentState==='rendering')return'<span class="p-1.5 text-gray-400 rounded" title="The PDF is being prepared" aria-label="PDF rendering"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i></span>';
   if(i.documentState==='failed')return'<span class="p-1.5 text-gray-300 rounded" title="The PDF is not available yet. Abstract has been told." aria-label="PDF not available yet"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span>';
-  return'<button type="button" data-s6-download="'+esc(i.invoiceNumber)+'.pdf" class="p-1.5 text-gray-500 hover:text-blue hover:bg-blue/10 rounded transition-colors" title="Download PDF" aria-label="Download the PDF of '+esc(i.invoiceNumber)+'"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></button>';
+  return'<button type="button" data-s6-download="invoice-'+esc(i.invoiceNumber)+'.pdf" class="p-1.5 text-gray-500 hover:text-blue hover:bg-blue/10 rounded transition-colors" title="Download PDF" aria-label="Download the PDF of '+esc(i.invoiceNumber)+'"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></button>';
  }
  function rowHtml(i){
   var paid=i.status==='Paid'||i.status==='Credited',dim=paid?' opacity-75':'',href='client.money.invoice-detail.html?id='+encodeURIComponent(i.id);
@@ -524,7 +528,7 @@
   ['iv-rows','iv-pager','iv-count','iv-state'].forEach(function(i){sh(i,false);});
   sh('iv-static',!six);sh('iv-static-pager',!six);sh('iv-denied',false);sh('iv-kpis',true);sh('iv-filters',true);sh('iv-card',true);
   document.querySelector('#iv-frame table').style.display='';
-  if(navLink)navLink.style.display=six&&st==='viewer'?'none':'';   // without invoice:view the item is absent from the menu
+  S6.navGate('client.money.invoices.html',six&&(st==='viewer'||st==='denied'));   // without invoice:view the item is absent from the menu
   if(!six){document.querySelectorAll('h3[data-kpi]').forEach(function(e){e.className=e.className.replace(' text-2xl xl:text-3xl ',' text-3xl ');});kpis(null,'orig');$('f-unit').innerHTML=unitOrig;banner('');return;}
   var fr=$('iv-frame');fr.setAttribute('role','region');fr.setAttribute('aria-label','Invoices');fr.setAttribute('tabindex','0');
   if(st==='denied'||st==='viewer'){['iv-kpis','iv-filters','iv-card'].forEach(function(i){sh(i,false);});var d=$('iv-denied');d.hidden=false;
@@ -533,13 +537,13 @@
   if(st==='loading'){kpis(null,'skel');$('iv-count').textContent='Loading invoices…';var r=$('iv-rows');r.style.display='';r.innerHTML=S6.ui.skelRows(5,8);r.setAttribute('aria-busy','true');return;}
   $('iv-rows').removeAttribute('aria-busy');
   if(st==='error'){kpis(null,'none');$('iv-count').textContent='';document.querySelector('#iv-frame table').style.display='none';var e=$('iv-state');e.style.display='';e.innerHTML=card('fa-triangle-exclamation','bg-red-50 text-danger','We couldn’t load your invoices','Something went wrong on our side. Try again in a moment.','<button type="button" id="iv-retry" class="mt-4 text-blue font-medium text-sm border border-blue/20 bg-blue/5 px-4 py-2 rounded"><i class="fa-solid fa-rotate-right mr-1.5" aria-hidden="true"></i>Try again</button>');$('iv-retry').onclick=function(){S1.setState('default');};return;}
-  var all=data(),units={};(st==='large'?all:S6.invoices()).forEach(function(i){units[i.orgNodeName]=1;});
+  var all=data(),units={};(st==='large'||st==='unit'?all:S6.invoices()).forEach(function(i){units[i.orgNodeName]=1;});
   var cu=$('f-unit').value;$('f-unit').innerHTML='<option value="">All Business Units</option>'+Object.keys(units).map(function(u){return'<option'+(u===cu?' selected':'')+'>'+esc(u)+'</option>';}).join('');
   kpis(all);
   document.querySelectorAll('[data-kpi]').forEach(function(e){if(e.tagName==='H3')e.className=e.className.replace(/(^| )text-3xl( |$)/,' text-2xl xl:text-3xl ');});
-  $('iv-count').textContent=all.length+(all.length===1?' invoice':' invoices')+' · Acme Logistics';
+  $('iv-count').textContent=all.length+(all.length===1?' invoice':' invoices')+' · '+(st==='unit'?UNIT:'Acme Logistics');
   if(!all.length){document.querySelector('#iv-frame table').style.display='none';var em=$('iv-state');em.style.display='';
-   em.innerHTML=($('f-status').value||$('f-unit').value)&&st!=='empty'?card('fa-filter','bg-gray-100 text-gray-500','No invoices match these filters','Try another status or business unit, or clear the filters.'):card('fa-file-invoice','bg-blue/10 text-blue','No invoices yet','Your invoices appear here once Abstract has issued the first one.');return;}
+   em.innerHTML=st==='unit'?card('fa-sitemap','bg-blue/10 text-blue','No invoices for London Gateway yet','You see the invoices billed to London Gateway and the units under it. Acme Logistics is billed as one organisation, so its invoices go to the users who cover the whole organisation.'):($('f-status').value||$('f-unit').value)&&st!=='empty'?card('fa-filter','bg-gray-100 text-gray-500','No invoices match these filters','Try another status or business unit, or clear the filters.'):card('fa-file-invoice','bg-blue/10 text-blue','No invoices yet','Your invoices appear here once Abstract has issued the first one.');return;}
   var pages=Math.ceil(all.length/PAGE);if(page>pages)page=pages;
   var rows=$('iv-rows');rows.style.display='';rows.innerHTML=all.slice((page-1)*PAGE,page*PAGE).map(rowHtml).join('');
   var pg=$('iv-pager');pg.style.display='';pg.innerHTML=pager(all.length);

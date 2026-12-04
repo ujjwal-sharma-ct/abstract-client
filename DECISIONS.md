@@ -355,3 +355,25 @@ with the questions for the TSD, is project-docs `docs/slices/6/design/DELIVERY-N
 Markers from this pass: `data-s5-later` now marks a slice 6 part (shown in slice 6 mode and the full product);
 `data-s7-later` marks a slice 7+ part or one no contract carries (full product only). Every earlier `data-s5-later` was
 retagged `data-s7-later`, so no earlier mode shows anything new (checked: 429 slice 1–5 hub links read the same).
+
+## 2026-12-05 — Slice 6 TSD review R4: the page fixes and the rulings applied (ruled by Ujjwal Sharma)
+
+From the slice 6 TSD review R4, the post-design round (project-docs `review/slices/SLICE-6-TSD-REVIEW-R4-RECORD.md`,
+*Findings — the design pages* R4-P-1 to R4-P-17, and the six rulings of 2026-12-05, every one as recommended). The shared
+source `scripts/slice6-proto.src.js` and its builder changed for all three portals and every `slice6-proto.js` was rebuilt.
+
+1. **R4-D-1 — a client reads an invoice or a note once Abstract has sent it.** The staged states' copy of ACM-00041 lists no
+   Generated note; the large state is the client's own sent invoices and the weeks before, numbered down from ACM-00038
+   (below the counter and every number the sample uses), each Sent or later; *Generated* is gone from the status filter;
+   the notes table prints the gross under *Amount (incl. VAT)* (R4-P-3, R4-G-7).
+2. **R4-D-2 — the held week's reason class, never its detail** (unchanged here); its caption reads *to be billed once
+   approved* (R4-P-10).
+3. **The supplying party (R4-P-14).** The client's copy carries each line's `supplyingParty` and no `agencyId`; the build's
+   isolation check refuses `agencyId` in the client's seed. *Agency* where Abstract turned Acme's key off.
+4. **Files, codes, dates.** `invoice-<number>.pdf` and `note-<number>.pdf` (R4-P-4); the dispute's refusals use the TSD's
+   codes (R4-P-9); the week page's *Invoiced on* line and the Adjustments panel read *7 Oct 2026* in slice 6 mode only
+   (R4-P-12).
+5. **States.** `denied` and `viewer` draw *Invoices* absent from the menu and the shell's 403 (R4-P-15); `unit` draws a
+   manager at London Gateway, who reads only the invoices billed to that unit's subtree — none, as Acme is billed as one
+   organisation (R4-P-17); the detail's `disputed` is ACM-00039 disputed after payment, no longer the default's ACM-00040
+   (R4-P-8). Hub links to earlier pages carry `s6=1` (R4-P-7).
