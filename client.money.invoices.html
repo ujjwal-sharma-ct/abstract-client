@@ -55,10 +55,11 @@
         }
     </style>
 </head>
-<body class="h-full m-0 p-0 overflow-hidden antialiased text-gray-800 flex bg-[#F3F4F6]">
+<body class="h-full m-0 p-0 overflow-hidden antialiased text-gray-800 flex bg-[#F3F4F6]" data-s6-page data-s1-states="default loading empty error validation denied large dispute disputed conflict viewer">
 
     <!-- Sidebar Navigation -->
-    <aside id="sidebar" class="w-64 bg-navy h-screen flex-shrink-0 flex flex-col border-r border-navy/20">
+    <!-- below 1024 px the sidebar is a drawer (S3.mobileNav), as on the slice 5 directory (design D7, approved 2026-11-16) -->
+    <aside id="sidebar" class="w-64 bg-navy h-screen flex-shrink-0 hidden lg:flex flex-col border-r border-navy/20">
         <!-- Logo -->
         <div class="h-16 flex items-center px-6 border-b border-white/10 shrink-0">
             <div class="flex items-center gap-2">
@@ -104,7 +105,7 @@
                     <i class="fa-solid fa-clock w-5 text-center text-gray-400 group-hover:text-white"></i>
                     <span class="text-sm font-medium">Timesheets</span>
                 </a>
-                <a href="client.money.invoices.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-blue text-white group transition-colors duration-200 border-l-4 border-white">
+                <a href="client.money.invoices.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-blue text-white group transition-colors duration-200 border-l-4 border-white">
                     <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-white"></i>
                     <span class="text-sm font-medium">Invoices</span>
                 </a>
@@ -137,14 +138,15 @@
     <div class="flex-1 flex flex-col h-screen overflow-hidden">
         
         <!-- Header -->
-        <header id="header" class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 shrink-0 shadow-sm z-10">
+        <header id="header" class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-8 shrink-0 shadow-sm z-10">
             <div class="flex items-center gap-4">
+                <button id="mobile-menu-btn" type="button" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-md text-navy hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
                 <h1 class="text-xl font-sora font-semibold text-navy">Invoices</h1>
             </div>
 
             <div class="flex items-center gap-6">
                 <!-- Search -->
-                <div class="relative w-64 hidden md:block">
+                <div class="relative w-64 hidden md:block" data-s7-later>
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
                     </div>
@@ -160,18 +162,22 @@
         </header>
 
         <!-- Main Scrollable Content -->
-        <main id="main-content" class="flex-1 overflow-y-auto p-6 bg-[#F3F4F6]">
+        <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F3F4F6]">
             <div class="max-w-[1600px] mx-auto space-y-6">
 
+                <!-- slice 6: the 403 answer to a deep link without invoice:view; a 412 banner; both drawn by the script -->
+                <div id="iv-denied" hidden></div>
+                <div id="iv-banner" hidden></div>
+
                 <!-- KPI Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div id="iv-kpis" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
                         <div class="flex justify-between items-start mb-2">
                             <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Outstanding</p>
                             <i class="fa-solid fa-file-invoice text-blue bg-blue/10 p-2 rounded-lg"></i>
                         </div>
                         <div class="flex items-end gap-2">
-                            <h3 class="text-3xl font-bold text-navy font-sora">£12,450.00</h3>
+                            <h3 data-kpi="outstanding" class="text-3xl font-bold text-navy font-sora">£12,450.00</h3>
                         </div>
                     </div>
                     
@@ -180,9 +186,9 @@
                             <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Overdue</p>
                             <i class="fa-solid fa-clock-rotate-left text-danger bg-danger/10 p-2 rounded-lg"></i>
                         </div>
-                        <div class="flex items-end gap-2">
-                            <h3 class="text-3xl font-bold text-danger font-sora">£3,240.50</h3>
-                            <span class="text-sm text-gray-500 mb-1">2 invoices</span>
+                        <div class="flex flex-wrap items-end gap-x-2">
+                            <h3 data-kpi="overdue" class="text-3xl font-bold text-danger font-sora">£3,240.50</h3>
+                            <span data-kpi="overdueCount" class="text-sm text-gray-500 mb-1">2 invoices</span>
                         </div>
                     </div>
 
@@ -192,7 +198,7 @@
                             <i class="fa-solid fa-calendar-week text-warning bg-warning/10 p-2 rounded-lg"></i>
                         </div>
                         <div class="flex items-end gap-2">
-                            <h3 class="text-3xl font-bold text-navy font-sora">£4,800.00</h3>
+                            <h3 data-kpi="dueSoon" class="text-3xl font-bold text-navy font-sora">£4,800.00</h3>
                         </div>
                     </div>
 
@@ -202,20 +208,21 @@
                             <i class="fa-solid fa-check-double text-success bg-success/10 p-2 rounded-lg"></i>
                         </div>
                         <div class="flex items-end gap-2">
-                            <h3 class="text-3xl font-bold text-navy font-sora">£28,950.00</h3>
+                            <h3 data-kpi="paidMonth" class="text-3xl font-bold text-navy font-sora">£28,950.00</h3>
                         </div>
                     </div>
                 </div>
 
                 <!-- Filters & Controls Card -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                <div id="iv-filters" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         
                         <div class="flex flex-wrap items-center gap-3">
                             <!-- Status Filter -->
                             <div class="relative">
-                                <select class="appearance-none block w-40 pl-3 pr-10 py-2 border border-gray-300 rounded-md text-sm leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-blue focus:border-blue text-navy font-medium">
-                                    <option>All Statuses</option>
+                                <label for="f-status" class="sr-only">Status</label>
+                                <select id="f-status" class="appearance-none block w-40 pl-3 pr-10 py-2 border border-gray-300 rounded-md text-sm leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-blue focus:border-blue text-navy font-medium">
+                                    <option value="">All Statuses</option>
                                     <option>Generated</option>
                                     <option>Sent</option>
                                     <option>Paid</option>
@@ -229,8 +236,9 @@
 
                             <!-- BU Filter -->
                             <div class="relative">
-                                <select class="appearance-none block w-56 pl-3 pr-10 py-2 border border-gray-300 rounded-md text-sm leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-blue focus:border-blue text-navy font-medium">
-                                    <option>All Business Units</option>
+                                <label for="f-unit" class="sr-only">Business unit</label>
+                                <select id="f-unit" class="appearance-none block w-56 pl-3 pr-10 py-2 border border-gray-300 rounded-md text-sm leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-blue focus:border-blue text-navy font-medium">
+                                    <option value="">All Business Units</option>
                                     <option>Midlands Dist. (All)</option>
                                     <option>North Hub</option>
                                 </select>
@@ -240,7 +248,7 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3" data-s7-later>
                             <button class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors flex items-center gap-2">
                                 <i class="fa-solid fa-download text-gray-400"></i> Export List
                             </button>
@@ -249,15 +257,16 @@
                 </div>
 
                 <!-- Invoices Table List -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+                <div id="iv-card" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
                     
                     <!-- Table Toolbar -->
                     <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
-                        <div class="flex items-center gap-3">
+                        <p id="iv-count" class="text-sm font-medium text-gray-600" style="display:none"></p>
+                        <div class="flex items-center gap-3" data-s7-later>
                             <input type="checkbox" class="custom-checkbox w-4 h-4 rounded border-gray-300 text-blue focus:ring-blue cursor-pointer appearance-none border bg-white">
                             <span class="text-sm font-medium text-gray-600">Select All</span>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2" data-s7-later>
                             <button class="px-4 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors opacity-50 cursor-not-allowed">
                                 Download Selected
                             </button>
@@ -265,11 +274,11 @@
                     </div>
 
                     <!-- The Table -->
-                    <div class="overflow-x-auto">
+                    <div id="iv-frame" class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th scope="col" class="w-12 px-4 py-3"></th>
+                                    <th scope="col" class="w-12 px-4 py-3" data-s7-later></th>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Invoice No.</th>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">PO Reference</th>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Business Unit</th>
@@ -280,7 +289,7 @@
                                     <th scope="col" class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody id="iv-static" class="bg-white divide-y divide-gray-200">
                                 
                                 <!-- Row 1: Overdue -->
                                 <tr class="hover:bg-blue/5 transition-colors group border-l-4 border-l-danger bg-danger/5">
@@ -413,11 +422,15 @@
                                 </tr>
 
                             </tbody>
+                            <!-- slice 6 mode: the invoices the client may read, drawn in the rows' own markup by the script below -->
+                            <tbody id="iv-rows" class="bg-white divide-y divide-gray-200" style="display:none"></tbody>
                         </table>
+                        <div id="iv-state" style="display:none"></div>
                     </div>
                     
+                    <div id="iv-pager" style="display:none"></div>
                     <!-- Pagination Footer -->
-                    <div class="p-4 border-t border-gray-200 bg-white flex items-center justify-between">
+                    <div id="iv-static-pager" class="p-4 border-t border-gray-200 bg-white flex items-center justify-between">
                         <div class="text-sm text-gray-500">
                             Showing <span class="font-medium text-navy">1</span> to <span class="font-medium text-navy">10</span> of <span class="font-medium text-navy">45</span> invoices
                         </div>
@@ -433,6 +446,146 @@
         </main>
     </div>
 
+<script src="slice3-proto.js"></script>
+<script src="slice5-proto.js"></script>
+<script src="slice6-proto.js"></script>
+<script>S3.mobileNav();</script>
+<script>
+/* Invoices — the client's invoices (slice 6, TSD §3.3.11 /client/invoices; 6.6 TV-1, TV-3, TV-8).
+   Restyled, not redrawn (2026-12-04): the export's shell, the four KPI tiles, the filter card, the table card with its toolbar
+   and pager stay; in slice 6 mode the script draws Acme's invoices (S6.invoices(): number, PO reference, business unit, issued,
+   due, amount incl. VAT, InvoiceStatusBadge + OverdueFlag, Dispute) into the export's row markup, and the export's static rows
+   and pager stay in the file for the full product. No payment control, no list export, no bulk download, no search (none is in
+   the contract: data-s7-later). A client reads charge figures only: no pay figure, source, run or warning is in its copy.
+   Dispute: the whole invoice, from Sent or Paid, behind a ConfirmDialog with a required reason of up to 2,000 characters.
+   States: loading, empty, error, denied / viewer (the 403 answer), large (48, 20 a page), dispute and disputed (a page-local
+   Sent copy of ACM-00041: in the seed it is Generated until Abstract sends it), validation (the reason's limit), conflict (412). */
+(function(){
+ var st='default',page=1,PAGE=20,esc=S6.esc,$=function(i){return document.getElementById(i);};
+ var kpiOrig={};document.querySelectorAll('[data-kpi]').forEach(function(e){kpiOrig[e.dataset.kpi]=e.innerHTML;});
+ var unitOrig=$('f-unit').innerHTML,staged=null;
+ var navLink=document.querySelector('#sidebar a[href="client.money.invoices.html"]');
+ function sh(id,on){var e=$(id);if(!e)return;if(id==='iv-denied'||id==='iv-banner')e.hidden=!on;else e.style.display=on?'':'none';}   // the two blocks above the cards toggle the hidden attribute, so space-y skips them
+ // the staged copy for the dispute states: ACM-00041 as if Abstract had sent it on 8 Oct
+ function stage(status){var i=S6.invoiceUnsent('inv-41');if(!i)return null;i.status=status==='Disputed'?'Disputed':'Sent';i.sentAt='2026-10-08T09:30:00';if(status==='Disputed')i.dispute={reason:'Kofi Mensah’s two paid absence days are not ours to pay: the site was open on both.',by:'u-rachel',byName:'Rachel Green',at:'2026-10-10T10:05:00',party:'client'};return i;}
+ function data(){
+  if(st==='empty')return[];
+  if(st==='large')return largeAcme();
+  var all=S6.invoices();
+  if(staged)all=[staged].concat(all.filter(function(i){return i.id!==staged.id;}));   // the staged copy stands for ACM-00041 once sent
+  var fs=$('f-status').value,fu=$('f-unit').value;
+  return all.filter(function(i){return(!fs||i.status===fs)&&(!fu||i.orgNodeName===fu);});
+ }
+ // the large state: the copy's generator mixes in another client's invoices, which a client never reads, so the page
+ // renumbers every row as Acme's own (page-local; to move into the client copy of slice6-proto.js)
+ function largeAcme(){return S6.large.invoices(48).map(function(i,n){i.clientId='acme';i.clientName='Acme Logistics';i.orgNodeName='Acme Logistics';i.poReference=n%9===4?null:'PO-4471';i.invoiceNumber='ACM-'+('0000'+(88-n)).slice(-5);return i;});}
+ function canDispute(i){return i.status==='Sent'||i.status==='Paid';}
+ function why(i){return i.status==='Disputed'?S6.why.disputeOpen:i.status==='Generated'?S6.why.disputeNotSent:i.status==='Credited'?'Dispute is not available on a credited invoice.':'';}
+ function pdf(i){
+  if(i.documentState==='rendering')return'<span class="p-1.5 text-gray-400 rounded" title="The PDF is being prepared" aria-label="PDF rendering"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i></span>';
+  if(i.documentState==='failed')return'<span class="p-1.5 text-gray-300 rounded" title="The PDF is not available yet. Abstract has been told." aria-label="PDF not available yet"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span>';
+  return'<button type="button" data-s6-download="'+esc(i.invoiceNumber)+'.pdf" class="p-1.5 text-gray-500 hover:text-blue hover:bg-blue/10 rounded transition-colors" title="Download PDF" aria-label="Download the PDF of '+esc(i.invoiceNumber)+'"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></button>';
+ }
+ function rowHtml(i){
+  var paid=i.status==='Paid'||i.status==='Credited',dim=paid?' opacity-75':'',href='client.money.invoice-detail.html?id='+encodeURIComponent(i.id);
+  var act=canDispute(i)?'<button type="button" data-dispute="'+esc(i.id)+'" class="px-2.5 py-1 text-xs font-medium text-danger border border-danger/30 rounded hover:bg-danger/10 transition-colors" aria-label="Dispute '+esc(i.invoiceNumber)+'">Dispute</button>':'<span class="text-[11px] leading-snug text-gray-500 whitespace-normal text-right" style="display:block;width:15.5rem">'+esc(why(i))+'</span>';
+  return'<tr class="hover:bg-blue/5 transition-colors group'+(i.overdue?' border-l-4 border-l-danger bg-danger/5':paid?' bg-gray-50/50':'')+'">'+
+   '<td class="px-4 py-4 whitespace-nowrap'+dim+'"><a href="'+href+'" class="text-sm font-semibold '+(paid?'text-gray-700':'text-navy')+' font-mono hover:text-blue hover:underline">'+esc(i.invoiceNumber)+'</a></td>'+
+   '<td class="px-4 py-4 whitespace-nowrap'+dim+'"><p class="text-sm text-gray-700 font-mono">'+(i.poReference?esc(i.poReference):'<span class="font-manrope text-gray-500">None</span>')+'</p></td>'+
+   '<td class="px-4 py-4 whitespace-nowrap'+dim+'"><p class="text-sm font-medium text-gray-900">'+esc(i.orgNodeName)+'</p></td>'+
+   '<td class="px-4 py-4 whitespace-nowrap'+dim+'"><p class="text-sm text-gray-900">'+S6.date(i.issueDate)+'</p></td>'+
+   '<td class="px-4 py-4 whitespace-nowrap'+dim+'"><p class="text-sm '+(i.overdue?'font-bold text-danger':'text-gray-900')+'">'+S6.date(i.dueDate)+'</p></td>'+
+   '<td class="px-4 py-4 whitespace-nowrap text-right'+dim+'"><p class="text-sm font-bold '+(paid?'text-gray-700':'text-navy')+' font-sora s6-num">'+S6.money(i.grossTotal)+'</p><p class="text-[10px] text-gray-500 s6-num">incl. '+S6.money(i.vatTotal)+' VAT</p></td>'+
+   '<td class="px-4 py-4 whitespace-nowrap text-center"><div class="flex items-center justify-center gap-1.5">'+S6.ui.invoiceBadge(i.status)+S6.ui.overdueFlag(i.overdue,i.dueDate)+'</div></td>'+
+   '<td class="px-4 py-4 text-right text-sm font-medium"><div class="flex items-center justify-end gap-2">'+act+pdf(i)+
+   '<a href="'+href+'" class="p-1.5 text-gray-500 hover:text-blue hover:bg-blue/10 rounded transition-colors ml-1" title="View details" aria-label="Open '+esc(i.invoiceNumber)+'"><i class="fa-solid fa-chevron-right px-1" aria-hidden="true"></i></a></div></td></tr>';
+ }
+ function card(icon,tone,title,text,cta){return'<div class="px-6 py-12 text-center"><div class="w-14 h-14 rounded-full '+tone+' flex items-center justify-center mx-auto mb-4"><i class="fa-solid '+icon+' text-xl" aria-hidden="true"></i></div><h2 class="text-base font-semibold text-navy">'+esc(title)+'</h2>'+(text?'<p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">'+text+'</p>':'')+(cta||'')+'</div>';}
+ function kpis(list,mode){
+  var set=function(k,h){var e=document.querySelector('[data-kpi="'+k+'"]');if(e)e.innerHTML=h;};
+  if(mode==='orig'){Object.keys(kpiOrig).forEach(function(k){set(k,kpiOrig[k]);});return;}
+  if(mode==='skel'){['outstanding','overdue','dueSoon','paidMonth'].forEach(function(k){set(k,'<span class="s6-skel" style="width:8rem;height:1.75rem" aria-hidden="true"></span><span class="sr-only">Loading</span>');});set('overdueCount','');return;}
+  if(mode==='none'){['outstanding','overdue','dueSoon','paidMonth'].forEach(function(k){set(k,'—');});set('overdueCount','');return;}
+  var open=list.filter(function(i){return['Paid','Credited'].indexOf(i.status)<0;}),od=open.filter(function(i){return i.overdue;});
+  var soon=open.filter(function(i){return!i.overdue&&i.dueDate>=S6.TODAY&&i.dueDate<='2026-10-17';});
+  var paid=list.filter(function(i){return i.status==='Paid'&&i.paidOn&&i.paidOn.slice(0,7)===S6.TODAY.slice(0,7);});
+  var tot=function(a){return a.reduce(function(t,i){return t+i.grossTotal;},0);};
+  set('outstanding','<span class="s6-num">'+S6.money(tot(open))+'</span>');set('overdue','<span class="s6-num">'+S6.money(tot(od))+'</span>');
+  set('overdueCount',od.length+(od.length===1?' invoice':' invoices'));set('dueSoon','<span class="s6-num">'+S6.money(tot(soon))+'</span>');set('paidMonth','<span class="s6-num">'+S6.money(tot(paid))+'</span>');
+ }
+ function pager(total){
+  var pages=Math.max(1,Math.ceil(total/PAGE)),from=total?(page-1)*PAGE+1:0,to=Math.min(total,page*PAGE),b='px-3 py-1 border border-gray-300 rounded text-sm font-medium';
+  var nums='';for(var n=1;n<=pages;n++)nums+='<button type="button" data-pg="'+n+'"'+(n===page?' aria-current="page" class="'+b+' bg-blue/10 border-blue text-blue"':' class="'+b+' text-gray-700 hover:bg-gray-50 transition-colors"')+'>'+n+'</button>';
+  return'<div class="p-4 border-t border-gray-200 bg-white flex flex-wrap gap-3 items-center justify-between"><div class="text-sm text-gray-500">Showing <span class="font-medium text-navy">'+from+'</span> to <span class="font-medium text-navy">'+to+'</span> of <span class="font-medium text-navy">'+total+'</span> invoices</div>'+(pages>1?'<nav class="flex items-center gap-2" aria-label="Pages"><button type="button" data-pg="'+(page-1)+'" class="'+b+(page===1?' text-gray-400 cursor-not-allowed bg-gray-50" disabled':' text-gray-700 hover:bg-gray-50"')+'>Previous</button>'+nums+'<button type="button" data-pg="'+(page+1)+'" class="'+b+(page===pages?' text-gray-400 cursor-not-allowed bg-gray-50" disabled':' text-gray-700 hover:bg-gray-50"')+'>Next</button></nav>':'')+'</div>';
+ }
+ function banner(html){var b=$('iv-banner');b.innerHTML=html?'<div role="alert" class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm"><i class="fa-solid fa-rotate text-amber-600" aria-hidden="true"></i><p class="flex-1">'+html+'</p><button type="button" id="iv-reload" class="px-3 py-1.5 bg-white border border-amber-300 rounded-md text-sm font-semibold text-amber-900 hover:bg-amber-100">Reload</button></div>':'';b.hidden=!html;if(html)$('iv-reload').onclick=function(){staged=null;S1.setState('default');};}
+ function draw(){
+  var six=S6.six();
+  ['iv-rows','iv-pager','iv-count','iv-state'].forEach(function(i){sh(i,false);});
+  sh('iv-static',!six);sh('iv-static-pager',!six);sh('iv-denied',false);sh('iv-kpis',true);sh('iv-filters',true);sh('iv-card',true);
+  document.querySelector('#iv-frame table').style.display='';
+  if(navLink)navLink.style.display=six&&st==='viewer'?'none':'';   // without invoice:view the item is absent from the menu
+  if(!six){document.querySelectorAll('h3[data-kpi]').forEach(function(e){e.className=e.className.replace(' text-2xl xl:text-3xl ',' text-3xl ');});kpis(null,'orig');$('f-unit').innerHTML=unitOrig;banner('');return;}
+  var fr=$('iv-frame');fr.setAttribute('role','region');fr.setAttribute('aria-label','Invoices');fr.setAttribute('tabindex','0');
+  if(st==='denied'||st==='viewer'){['iv-kpis','iv-filters','iv-card'].forEach(function(i){sh(i,false);});var d=$('iv-denied');d.hidden=false;
+   d.innerHTML='<div class="max-w-lg mx-auto mt-6 sm:mt-12 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center"><div class="w-14 h-14 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-lock text-xl" aria-hidden="true"></i></div><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Error 403</p><h2 class="text-base font-bold text-slate-900 mt-1">You don\'t have access to this page.</h2><div class="text-sm text-slate-600 mt-1.5 leading-relaxed"><p>Ask your administrator if you need it.</p></div><div class="flex justify-center mt-6"><a href="client.shell.dashboard.html" data-s1-home class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">Back to the dashboard</a></div></div>';banner('');return;}
+  sh('iv-count',true);
+  if(st==='loading'){kpis(null,'skel');$('iv-count').textContent='Loading invoices…';var r=$('iv-rows');r.style.display='';r.innerHTML=S6.ui.skelRows(5,8);r.setAttribute('aria-busy','true');return;}
+  $('iv-rows').removeAttribute('aria-busy');
+  if(st==='error'){kpis(null,'none');$('iv-count').textContent='';document.querySelector('#iv-frame table').style.display='none';var e=$('iv-state');e.style.display='';e.innerHTML=card('fa-triangle-exclamation','bg-red-50 text-danger','We couldn’t load your invoices','Something went wrong on our side. Try again in a moment.','<button type="button" id="iv-retry" class="mt-4 text-blue font-medium text-sm border border-blue/20 bg-blue/5 px-4 py-2 rounded"><i class="fa-solid fa-rotate-right mr-1.5" aria-hidden="true"></i>Try again</button>');$('iv-retry').onclick=function(){S1.setState('default');};return;}
+  var all=data(),units={};(st==='large'?all:S6.invoices()).forEach(function(i){units[i.orgNodeName]=1;});
+  var cu=$('f-unit').value;$('f-unit').innerHTML='<option value="">All Business Units</option>'+Object.keys(units).map(function(u){return'<option'+(u===cu?' selected':'')+'>'+esc(u)+'</option>';}).join('');
+  kpis(all);
+  document.querySelectorAll('[data-kpi]').forEach(function(e){if(e.tagName==='H3')e.className=e.className.replace(/(^| )text-3xl( |$)/,' text-2xl xl:text-3xl ');});
+  $('iv-count').textContent=all.length+(all.length===1?' invoice':' invoices')+' · Acme Logistics';
+  if(!all.length){document.querySelector('#iv-frame table').style.display='none';var em=$('iv-state');em.style.display='';
+   em.innerHTML=($('f-status').value||$('f-unit').value)&&st!=='empty'?card('fa-filter','bg-gray-100 text-gray-500','No invoices match these filters','Try another status or business unit, or clear the filters.'):card('fa-file-invoice','bg-blue/10 text-blue','No invoices yet','Your invoices appear here once Abstract has issued the first one.');return;}
+  var pages=Math.ceil(all.length/PAGE);if(page>pages)page=pages;
+  var rows=$('iv-rows');rows.style.display='';rows.innerHTML=all.slice((page-1)*PAGE,page*PAGE).map(rowHtml).join('');
+  var pg=$('iv-pager');pg.style.display='';pg.innerHTML=pager(all.length);
+  pg.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){if(b.disabled)return;page=+b.dataset.pg;draw();};});
+  rows.querySelectorAll('[data-dispute]').forEach(function(b){b.onclick=function(){var i=all.filter(function(x){return x.id===b.dataset.dispute;})[0];dispute(i,{});};});
+ }
+ // the ConfirmDialog of a dispute (kit's dialog look), with the reason's limit inline
+ function dispute(inv,o){
+  o=o||{};var LIM=2000,last=document.activeElement;
+  var sc=document.createElement('div');sc.className='s1-scrim';sc.setAttribute('role','dialog');sc.setAttribute('aria-modal','true');sc.setAttribute('aria-labelledby','dp-t');sc.setAttribute('aria-describedby','dp-d');
+  sc.innerHTML='<div class="s1-dialog"><div class="s1-dlg-body"><div class="s1-dlg-icon" style="background:#fef2f2;color:#dc2626"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div><div style="flex:1;min-width:0"><h2 id="dp-t">Dispute '+esc(inv.invoiceNumber)+'?</h2>'+
+   '<p id="dp-d" style="margin-top:6px">A dispute covers the whole invoice, '+S6.money(inv.grossTotal)+' incl. VAT. You can\'t dispute part of it. Abstract is told at once and will contact you to resolve it.</p>'+
+   '<label class="s1-field"><span>Reason (required)</span><textarea id="dp-r" aria-describedby="dp-c dp-e" placeholder="What is wrong with this invoice?"></textarea></label>'+
+   '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><p id="dp-e" role="alert" style="font-size:12px;color:#b91c1c"></p><p id="dp-c" style="font-size:12px;color:#64748b;white-space:nowrap"></p></div></div></div>'+
+   '<div class="s1-dlg-foot"><button class="s1-btn" data-x>Cancel</button><button class="s1-btn s1-btn-danger" data-ok>Dispute invoice</button></div></div>';
+  document.body.appendChild(sc);
+  var r=sc.querySelector('#dp-r'),c=sc.querySelector('#dp-c'),e=sc.querySelector('#dp-e'),ok=sc.querySelector('[data-ok]');
+  function count(){var n=r.value.length;c.textContent=n.toLocaleString('en-GB')+' / 2,000';c.style.color=n>LIM?'#b91c1c':'#64748b';}
+  function err(m){e.textContent=m||'';r.setAttribute('aria-invalid',m?'true':'false');r.style.borderColor=m?'#f87171':'';}
+  function close(){sc.remove();if(last&&last.focus)last.focus();}
+  if(o.prefill){r.value=o.prefill;}count();if(o.error)err(o.error);
+  r.addEventListener('input',function(){count();if(e.textContent)err('');});
+  sc.querySelector('[data-x]').onclick=close;sc.addEventListener('click',function(ev){if(ev.target===sc)close();});
+  sc.addEventListener('keydown',function(ev){if(ev.key==='Escape')close();if(ev.key==='Tab'){var f=[r,sc.querySelector('[data-x]'),ok];var i=f.indexOf(document.activeElement);if(ev.shiftKey&&i<=0){ev.preventDefault();f[f.length-1].focus();}else if(!ev.shiftKey&&i===f.length-1){ev.preventDefault();f[0].focus();}}});
+  ok.onclick=function(){var v=r.value.trim();if(!v){err('Give a reason for the dispute.');r.focus();return;}if(v.length>LIM){err('The reason can be up to 2,000 characters; this one has '+v.length.toLocaleString('en-GB')+'.');r.focus();return;}
+   ok.disabled=true;ok.innerHTML='<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Disputing…';
+   setTimeout(function(){close();
+    if(st==='conflict'){banner('<strong>'+esc(inv.invoiceNumber)+' changed while you had it open:</strong> Abstract updated it. Reload to see the latest, then dispute it again if you still need to.');return;}
+    if(staged&&inv.id===staged.id){staged.status='Disputed';staged.dispute={reason:v,by:'u-rachel',byName:'Rachel Green',at:S6.TODAY+'T10:05:00',party:'client'};}
+    else{try{S6.act.dispute(inv.id,v);}catch(x){banner(esc(x.message));return;}}
+    S1.toast('<strong>'+esc(inv.invoiceNumber)+'</strong> is disputed. Abstract has been told and will contact you.','success');draw();},400);};
+  r.focus();
+ }
+ ['f-status','f-unit'].forEach(function(i){$(i).onchange=function(){page=1;draw();};});
+ S3.onState(function(s){st=s;page=1;banner('');staged=null;$('f-status').value='';$('f-unit').value='';
+  if(!S6.six()){draw();return;}
+  if(s==='dispute'||s==='validation'||s==='conflict')staged=stage('Sent');
+  if(s==='disputed')staged=stage('Disputed');
+  draw();
+  if(s==='dispute'||s==='validation')dispute(staged,s==='validation'?(function(){var t=new Array(69).join('The overtime on Wednesday 23 September was not authorised. ').slice(0,2041).trim();return{prefill:t,error:'The reason can be up to 2,000 characters; this one has '+t.length.toLocaleString('en-GB')+'.'};})():{});
+  if(s==='conflict')banner('<strong>ACM-00041 changed while you had it open:</strong> Abstract updated it. Reload to see the latest, then dispute it again if you still need to.');
+ });
+ document.addEventListener('s1:mode',function(){draw();});
+ draw();
+})();
+</script>
 <script src="slice1-kit.js"></script>
 </body>
 </html>

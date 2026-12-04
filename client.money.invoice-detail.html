@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#F3F4F6]">
+<head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - Abstractvms Client Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sora: ['Sora', 'sans-serif'],
+                        manrope: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#172554',
+                        blue: '#1D4ED8',
+                        purple: '#5B2E91',
+                        lightgrey: '#F3F4F6',
+                        success: '#16A34A',
+                        warning: '#F59E0B',
+                        danger: '#DC2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Manrope', sans-serif; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; }
+        ::-webkit-scrollbar { display: none; }
+        .s6-doc { white-space: nowrap; }
+        
+        .custom-checkbox:checked {
+            background-color: #1D4ED8;
+            border-color: #1D4ED8;
+        }
+        .custom-checkbox:checked::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: white;
+            font-size: 10px;
+            display: block;
+            text-align: center;
+            line-height: 14px;
+        }
+    </style>
+</head>
+<body class="h-full m-0 p-0 overflow-hidden antialiased text-gray-800 flex bg-[#F3F4F6]" data-s6-page data-s1-states="default loading error validation denied large notfound rendering dispute disputed conflict agencyhidden note noteloading">
+
+    <!-- the Invoices page's sidebar; below 1024 px a drawer (S3.mobileNav) -->
+    <aside id="sidebar" class="w-64 bg-navy h-screen flex-shrink-0 hidden lg:flex flex-col border-r border-navy/20">
+        <!-- Logo -->
+        <div class="h-16 flex items-center px-6 border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-2">
+                                <img src="logo.png" alt="Abstract" class="h-12 w-auto">
+
+            </div>
+        </div>
+
+        <!-- Nav Links -->
+        <div class="flex-1 overflow-y-auto py-6 px-3">
+            <nav class="space-y-1">
+                <a href="client.shell.dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a href="client.demand.vacancies.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-briefcase w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Vacancies</span>
+                </a>
+                <a href="client.bookings.bookings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-clipboard-list w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Bookings</span>
+                </a>
+                <a href="client.organisations.business-units.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-building w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Business Units</span>
+                </a>
+                <a href="client.identity-access.users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-users-gear w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Users & Permissions</span>
+                </a>
+                <div class="pt-4 pb-1">
+                    <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Recruitment</p>
+                </div>
+                <a href="client.candidates.candidate-directory.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-address-card w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Candidate Directory</span>
+                </a>
+                <div class="pt-4 pb-1">
+                    <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Finance</p>
+                </div>
+                <a href="client.timesheets.timesheets.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-clock w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Timesheets</span>
+                </a>
+                <a href="client.money.invoices.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-blue text-white group transition-colors duration-200 border-l-4 border-white">
+                    <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-white"></i>
+                    <span class="text-sm font-medium">Invoices</span>
+                </a>
+                <div class="pt-4 pb-1">
+                    <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Analytics</p>
+                </div>
+                <a href="client.reporting.reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-gray-300 hover:bg-white/5 hover:text-white group transition-colors duration-200 border-l-4 border-transparent">
+                    <i class="fa-solid fa-chart-line w-5 text-center text-gray-400 group-hover:text-white"></i>
+                    <span class="text-sm font-medium">Reports</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- User Profile -->
+        <div class="border-t border-white/10 p-4 shrink-0">
+            <div class="flex items-center gap-3 w-full">
+                <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-2.jpg" alt="User Avatar" class="h-9 w-9 rounded-full object-cover border border-gray-600">
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate font-sora">Rachel Green</p>
+                    <p class="text-xs text-gray-400 truncate">Acme Logistics</p>
+                </div>
+                <a href="client.identity-access.sign-in.html" class="text-gray-400 hover:text-white transition-colors" title="Sign Out">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
+
+        <!-- Header -->
+        <header id="header" class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-8 shrink-0 shadow-sm z-10">
+            <div class="flex items-center gap-4 min-w-0">
+                <button id="mobile-menu-btn" type="button" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-md text-navy hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                <div class="min-w-0">
+                    <nav class="flex items-center gap-1.5 text-xs text-gray-500" aria-label="Breadcrumb">
+                        <a href="client.money.invoices.html" class="hover:text-blue hover:underline">Invoices</a>
+                        <i class="fa-solid fa-chevron-right text-gray-300" style="font-size:9px" aria-hidden="true"></i>
+                        <span id="dt-crumb" class="text-gray-700 font-semibold font-mono" aria-current="page"></span>
+                    </nav>
+                    <h1 id="dt-h1" class="text-xl font-sora font-semibold text-navy truncate">Invoice</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Notifications -->
+                <a href="client.notifications.notification-centre.html" class="relative text-gray-500 hover:text-navy transition-colors" title="Notifications" aria-label="Notifications">
+                    <i class="fa-regular fa-bell text-lg"></i>
+                    <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white ring-2 ring-white">2</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F3F4F6]">
+            <div id="dt-root" class="max-w-[1600px] mx-auto space-y-6"></div>
+        </main>
+    </div>
+
+<script src="slice3-proto.js"></script>
+<script src="slice5-proto.js"></script>
+<script src="slice6-proto.js"></script>
+<script>S3.mobileNav();</script>
+<script>
+/* Invoice detail — the client's invoice (slice 6, new; TSD §3.3.11 /client/invoices/:invoiceId and its note,
+   /client/invoices/notes/:noteId, drawn as a panel of this page; 6.6 TV-2, TV-3, TV-4, TV-8). Drawn in the Invoices page's
+   idiom (its shell, KPI tiles, white cards and table markup). The header with the PO reference, unit, period, dates and VAT;
+   the totals; the dispute when there is one; sections per unit with the cost centre and the lines at charge figures, the
+   supplying party as the client may read it (the agency's name, or Agency where Abstract turned Acme's key off; Abstract);
+   the Prior periods section; each week not on the invoice as "Held — under dispute", with no reason; the credit and debit
+   notes raised against it, each opening in a panel (?note=); the PDF (DocumentDownload); Dispute behind a ConfirmDialog
+   with a reason. A client reads no pay figure, source, run, warning or exclusion reason: none is in its copy. No payment
+   control and no per-line dispute (not in the contract). */
+(function(){
+ var st='default',id=null,noteId=null,page=1,PAGE=20,staged=null,esc=S6.esc,$=function(i){return document.getElementById(i);};
+ var q=new URLSearchParams(location.search);id=q.get('id')||((S6.invoices()[0]||{}).id)||'inv-40';noteId=q.get('note');
+ var root=$('dt-root'),TH='px-3 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap',TD='px-3 py-3 text-sm';
+ function card(icon,tone,code,title,text,cta){return'<div class="max-w-lg mx-auto mt-6 sm:mt-12 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center"><div class="w-14 h-14 rounded-full '+tone+' flex items-center justify-center mx-auto mb-4"><i class="fa-solid '+icon+' text-xl" aria-hidden="true"></i></div>'+(code?'<p class="text-xs font-semibold uppercase tracking-wider text-slate-500">'+code+'</p>':'')+'<h2 class="text-base font-bold text-slate-900 mt-1">'+esc(title)+'</h2><div class="text-sm text-slate-600 mt-1.5 leading-relaxed"><p>'+text+'</p></div><div class="flex flex-col sm:flex-row gap-2 justify-center mt-6">'+(cta||'')+'</div></div>';}
+ var back='<a href="client.money.invoices.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">Back to Invoices</a>';
+ function stage(i,status){i.status=status;i.sentAt=i.sentAt||'2026-10-08T09:30:00';if(status==='Disputed'&&!i.dispute)i.dispute={reason:'Kofi Mensah’s two paid absence days are not ours to pay: the site was open on both.',by:'u-rachel',byName:'Rachel Green',at:'2026-10-10T10:05:00',party:'client'};i.overdue=false;return i;}
+ function inv(){
+  if(staged&&staged.id===id)return staged;
+  var i=S6.invoice(id);if(!i)return null;
+  if(st==='rendering'){i.documentState='rendering';i.documentId=null;}
+  if(st==='large')i=largeCopy(i);
+  return i;
+ }
+ // large: the invoice's Northern section grown to 64 lines (page-local; the prototype seed has 8)
+ function largeCopy(i){var src=i.sections[0].lines,o=[];for(var n=0;n<64;n++){var l=JSON.parse(JSON.stringify(src[n%src.length]));l.id='lg'+n;if(n>=src.length)l.candidateName=l.candidateName+' '+(Math.floor(n/src.length)+1);o.push(l);}i.sections=[Object.assign({},i.sections[0],{lines:o,netTotal:o.reduce(function(t,l){return t+l.lineTotal;},0)})].concat(i.sections.slice(1));var net=i.sections.concat(i.priorPeriods).reduce(function(t,s){return t+s.netTotal;},0);i.netTotal=net;i.vatTotal=Math.round(net*0.2);i.grossTotal=net+i.vatTotal;i.lineCount=o.length+i.priorPeriodLineCount;return i;}
+ function canDispute(i){return i.status==='Sent'||i.status==='Paid';}
+ function why(i){return i.status==='Disputed'?S6.why.disputeOpen:i.status==='Generated'?S6.why.disputeNotSent:i.status==='Credited'?'Dispute is not available on a credited invoice.':'';}
+ function fact(k,v,cls){return'<div><dt class="text-xs font-semibold text-gray-500 uppercase tracking-wider">'+k+'</dt><dd class="mt-1 text-sm font-medium '+(cls||'text-gray-900')+'">'+v+'</dd></div>';}
+ function tile(label,icon,iconCls,value,sub,border){return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5'+(border?' border-l-4 '+border:'')+'"><div class="flex justify-between items-start mb-2"><p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">'+label+'</p><i class="fa-solid '+icon+' '+iconCls+' p-2 rounded-lg" aria-hidden="true"></i></div><div class="flex items-end gap-2 flex-wrap"><h3 class="text-2xl sm:text-3xl font-bold text-navy font-sora s6-num">'+value+'</h3>'+(sub?'<span class="text-sm text-gray-500 mb-1">'+sub+'</span>':'')+'</div></div>';}
+ function head(i){
+  var act=canDispute(i)?'<button type="button" id="dt-dispute" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-danger bg-white border border-danger/30 rounded-md hover:bg-danger/10 transition-colors min-h-[36px]"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Dispute</button>':'<p class="text-xs text-gray-500 leading-snug sm:max-w-[16rem]" id="dt-why"><i class="fa-solid fa-circle-info text-gray-400 mr-1" aria-hidden="true"></i>'+esc(why(i))+'</p>';
+  return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 sm:p-6"><div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h2 class="text-2xl font-bold text-navy font-mono">'+esc(i.invoiceNumber)+'</h2>'+S6.ui.invoiceBadge(i.status)+S6.ui.overdueFlag(i.overdue,i.dueDate)+'</div>'+
+   '<p class="text-sm text-gray-500 mt-1">'+esc(i.clientName)+' · week '+S6.period(i.periodStart,i.periodEnd)+' · billed '+esc(i.cadence)+'</p></div>'+
+   '<div class="flex flex-col sm:flex-row sm:items-start gap-3">'+S6.ui.doc({state:i.documentState,label:'Download PDF',file:i.invoiceNumber+'.pdf'})+act+'</div></div>'+
+   '<dl class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mt-5 pt-5 border-t border-gray-100">'+
+   fact('PO reference',i.poReference?'<span class="font-mono">'+esc(i.poReference)+'</span>':'None','text-gray-900')+fact('Business unit',esc(i.orgNodeName))+fact('Period',S6.period(i.periodStart,i.periodEnd))+
+   fact('Issued',S6.date(i.issueDate))+fact('Due',S6.date(i.dueDate)+(i.overdue?' · overdue':''),i.overdue?'text-danger font-bold':'')+fact('VAT',esc(S6.VAT[i.vatTreatment]||i.vatTreatment)+' · '+esc(i.vatRate)+'%')+'</dl></div>';
+ }
+ function dispBlock(i){if(!i.dispute)return'';var d=i.dispute;return'<div class="rounded-xl border border-danger/20 bg-danger/5 p-5" role="note"><div class="flex items-start gap-3"><i class="fa-solid fa-triangle-exclamation text-danger mt-0.5" aria-hidden="true"></i><div class="min-w-0"><p class="text-sm font-semibold text-navy">Disputed by '+esc(d.byName)+' on '+S6.dateTime(d.at)+'</p><p class="text-sm text-gray-700 mt-1.5 leading-relaxed">“'+esc(d.reason)+'”</p><p class="text-xs text-gray-500 mt-2">The whole invoice is disputed. Abstract will contact you to resolve it.</p></div></div></div>';}
+ function lineRow(l,prior){var party=S6.party(l.agencyId);return'<tr class="hover:bg-blue/5 transition-colors"><td class="'+TD+'" style="min-width:11rem"><p class="font-medium text-navy font-sora">'+esc(l.candidateName)+'</p><p class="text-xs text-gray-500"><span class="font-mono">'+esc(l.bookingReference)+'</span>'+(prior?' · '+esc(l.weekWorkedLabel||S6.weekEnding(l.weekStart)):'')+'</p><p class="text-xs text-gray-500">Supplied by '+esc(party)+'</p></td>'+
+  '<td class="'+TD+' text-gray-700" style="min-width:9rem">'+esc(l.jobRoleWorkedTitle)+'<span class="block text-xs text-gray-500">'+esc(l.shiftName)+' Shift</span></td><td class="'+TD+' text-gray-700">'+esc(S6.HOUR[l.hourType]||l.hourType)+'</td>'+
+  '<td class="'+TD+' text-right text-gray-900 s6-num">'+S6.hours(l.hours)+'</td><td class="'+TD+' text-right text-gray-900 s6-num">'+S6.rate(l.chargeRate)+'</td><td class="'+TD+' text-right font-semibold text-navy s6-num">'+S6.money(l.lineTotal)+'</td></tr>';}
+ function secHead(s,prior){return'<tr class="bg-gray-50"><th colspan="6" scope="colgroup" class="px-4 py-2.5 text-left"><span class="text-sm font-semibold text-navy font-sora">'+esc(s.orgNodeName)+'</span>'+(s.costCentreReference?'<span class="ml-2 text-xs text-gray-500">Cost centre <span class="font-mono">'+esc(s.costCentreReference)+'</span></span>':'')+(prior?'<span class="ml-2 text-xs text-gray-500">· earlier weeks</span>':'')+'</th></tr>';}
+ function secFoot(s){return'<tr class="border-t border-gray-200"><td colspan="5" class="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">'+esc(s.orgNodeName)+' subtotal</td><td class="px-4 py-2.5 text-right text-sm font-bold text-navy s6-num">'+S6.money(s.netTotal)+'</td></tr>';}
+ function lines(i){
+  var flat=[];i.sections.forEach(function(s){s.lines.forEach(function(l,n){flat.push({s:s,l:l,first:n===0,last:n===s.lines.length-1,prior:false});});});
+  var pri=[];i.priorPeriods.forEach(function(s){s.lines.forEach(function(l,n){pri.push({s:s,l:l,first:n===0,last:n===s.lines.length-1,prior:true});});});
+  var pages=Math.max(1,Math.ceil(flat.length/PAGE));if(page>pages)page=pages;
+  var shown=flat.length>PAGE?flat.slice((page-1)*PAGE,page*PAGE):flat,body='';
+  shown.forEach(function(x,n){if(x.first||n===0)body+=secHead(x.s,false);body+=lineRow(x.l,false);if(x.last)body+=secFoot(x.s);});
+  var pbody='';pri.forEach(function(x){if(x.first)pbody+=secHead(x.s,true);pbody+=lineRow(x.l,true);if(x.last)pbody+=secFoot(x.s);});
+  var thead='<thead class="bg-gray-50"><tr><th scope="col" class="'+TH+' text-left">Worker</th><th scope="col" class="'+TH+' text-left">Role worked</th><th scope="col" class="'+TH+' text-left">Hour type</th><th scope="col" class="'+TH+' text-right">Hours</th><th scope="col" class="'+TH+' text-right">Charge rate</th><th scope="col" class="'+TH+' text-right">Amount</th></tr></thead>';
+  var pager='';
+  if(flat.length>PAGE){var b='px-3 py-1 border border-gray-300 rounded text-sm font-medium';pager='<div class="p-4 border-t border-gray-200 bg-white flex flex-wrap gap-3 items-center justify-between"><div class="text-sm text-gray-500">Showing <span class="font-medium text-navy">'+((page-1)*PAGE+1)+'</span> to <span class="font-medium text-navy">'+Math.min(flat.length,page*PAGE)+'</span> of <span class="font-medium text-navy">'+flat.length+'</span> lines</div><nav class="flex items-center gap-2" aria-label="Pages of lines"><button type="button" data-pg="'+(page-1)+'" class="'+b+(page===1?' text-gray-400 cursor-not-allowed bg-gray-50" disabled':' text-gray-700 hover:bg-gray-50"')+'>Previous</button><span class="text-sm text-gray-600">Page '+page+' of '+pages+'</span><button type="button" data-pg="'+(page+1)+'" class="'+b+(page===pages?' text-gray-400 cursor-not-allowed bg-gray-50" disabled':' text-gray-700 hover:bg-gray-50"')+'>Next</button></nav></div>';}
+  var tfoot='<tfoot class="bg-gray-50 border-t border-gray-200"><tr><td colspan="5" class="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Net</td><td class="px-4 py-2.5 text-right text-sm font-semibold text-navy s6-num">'+S6.money(i.netTotal)+'</td></tr><tr><td colspan="5" class="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">VAT '+esc(i.vatRate)+'%</td><td class="px-4 py-2.5 text-right text-sm font-semibold text-navy s6-num">'+S6.money(i.vatTotal)+'</td></tr><tr><td colspan="5" class="px-4 py-3 text-right text-xs font-bold text-navy uppercase tracking-wider">Total incl. VAT</td><td class="px-4 py-3 text-right text-base font-bold text-navy font-sora s6-num">'+S6.money(i.grossTotal)+'</td></tr></tfoot>';
+  return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col"><div class="p-4 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-2 justify-between items-center"><h2 class="text-base font-semibold text-navy">Lines</h2><p class="text-sm text-gray-500">'+i.lineCount+(i.lineCount===1?' line':' lines')+' · charge rates, before VAT</p></div>'+
+   '<div class="overflow-x-auto relative" role="region" aria-label="Invoice lines" tabindex="0"><table class="min-w-full divide-y divide-gray-100">'+thead+'<tbody class="bg-white divide-y divide-gray-100">'+body+'</tbody>'+
+   (pbody?'<tbody class="bg-white divide-y divide-gray-100"><tr><th colspan="6" scope="colgroup" class="px-4 pt-5 pb-2 text-left border-t-2 border-gray-200"><span class="text-base font-semibold text-navy font-sora">Prior periods</span><span class="block text-xs font-normal text-gray-500 mt-0.5">Weeks from an earlier period, approved after that period’s invoice; each line names the week worked.</span></th></tr>'+pbody+'</tbody>':'')+tfoot+'</table></div>'+pager+'</div>';
+ }
+ function held(i){if(!i.exclusions.length)return'';return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"><div class="p-4 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-2 justify-between items-center"><h2 class="text-base font-semibold text-navy">Weeks not on this invoice</h2><p class="text-sm text-gray-500">'+i.exclusions.length+(i.exclusions.length===1?' worker':' workers')+' · billed on a later invoice</p></div><ul class="divide-y divide-gray-100">'+
+  i.exclusions.map(function(e){return'<li class="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4"><div class="flex-1 min-w-0"><p class="text-sm font-medium text-navy font-sora">'+esc(e.candidateName)+'</p><p class="text-xs text-gray-500"><span class="font-mono">'+esc(e.bookingReference)+'</span> · '+esc(S6.weekEnding(e.weekStart))+'</p></div>'+S6.ui.marker(e.note,'waiting','fa-pause')+'</li>';}).join('')+'</ul></div>';}
+ function notes(i){
+  var ns=(i.notes||[]).map(function(n){return S6.note(n.id)||n;});
+  var body=ns.length?'<div class="overflow-x-auto relative" role="region" aria-label="Credit and debit notes" tabindex="0"><table class="min-w-full divide-y divide-gray-100"><thead class="bg-gray-50"><tr><th scope="col" class="'+TH+' text-left">Note</th><th scope="col" class="'+TH+' text-left">Kind</th><th scope="col" class="'+TH+' text-left">Issued</th><th scope="col" class="'+TH+' text-right">Amount (incl. VAT)</th><th scope="col" class="'+TH+' text-center">Status</th><th scope="col" class="'+TH+' text-right"><span class="sr-only">Open</span></th></tr></thead><tbody class="divide-y divide-gray-100">'+
+   ns.map(function(n){return'<tr class="hover:bg-blue/5 transition-colors"><td class="'+TD+'"><button type="button" data-note="'+esc(n.id)+'" class="font-semibold text-navy font-mono hover:text-blue hover:underline">'+esc(n.noteNumber)+'</button></td><td class="'+TD+'">'+S6.ui.kind(n.kind)+'</td><td class="'+TD+' text-gray-700 whitespace-nowrap">'+S6.date(n.issueDate)+'</td><td class="'+TD+' text-right font-semibold s6-num '+(n.grossTotal<0?'text-danger':'text-navy')+'">'+S6.money(n.grossTotal!=null?n.grossTotal:n.netTotal)+'</td><td class="'+TD+' text-center">'+S6.ui.noteBadge(n.status)+'</td><td class="'+TD+' text-right"><button type="button" data-note="'+esc(n.id)+'" class="p-1.5 text-gray-500 hover:text-blue hover:bg-blue/10 rounded" aria-label="Open '+esc(n.noteNumber)+'"><i class="fa-solid fa-chevron-right px-1" aria-hidden="true"></i></button></td></tr>';}).join('')+'</tbody></table></div>'
+   :'<p class="px-4 py-6 text-sm text-gray-500 text-center">No credit or debit notes against this invoice.</p>';
+  return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"><div class="p-4 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-2 justify-between items-center"><h2 class="text-base font-semibold text-navy">Credit and debit notes</h2><p class="text-sm text-gray-500">Corrections to weeks on this invoice, raised by a later run</p></div>'+body+'</div>';
+ }
+ function skel(){var bar=function(w,h){return'<span class="s6-skel" style="width:'+w+';height:'+(h||'12px')+'" aria-hidden="true"></span>';};
+  return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-4" aria-busy="true" aria-label="Loading the invoice">'+bar('12rem','1.5rem')+bar('20rem')+'<div class="grid grid-cols-2 md:grid-cols-6 gap-4 pt-4 border-t border-gray-100">'+[1,2,3,4,5,6].map(function(){return'<div class="space-y-2">'+bar('60%')+bar('80%')+'</div>';}).join('')+'</div></div>'+
+   '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">'+[1,2,3].map(function(){return'<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 space-y-3">'+bar('50%')+bar('70%','1.75rem')+'</div>';}).join('')+'</div>'+
+   '<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"><div class="p-4 border-b border-gray-200 bg-gray-50">'+bar('6rem')+'</div><table class="min-w-full"><tbody>'+S6.ui.skelRows(6,8)+'</tbody></table></div>';}
+ function draw(){
+  if(window.S5)S5.seesAgencyName=st!=='agencyhidden';
+  $('dt-crumb').textContent='';$('dt-h1').textContent='Invoice';
+  if(st==='loading'){root.innerHTML=skel();return;}
+  if(st==='denied'){root.innerHTML=card('fa-lock','bg-slate-100 text-slate-500','Error 403','You don\'t have access to this page.','Ask your administrator if you need it.','<a href="client.shell.dashboard.html" data-s1-home class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to the dashboard</a>');return;}
+  if(st==='error'){root.innerHTML=card('fa-triangle-exclamation','bg-red-50 text-danger','','We couldn’t load this invoice','Something went wrong on our side. Try again in a moment.','<button type="button" id="dt-retry" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-blue/20 bg-blue/5 text-sm font-semibold text-blue"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Try again</button>'+back);$('dt-retry').onclick=function(){S1.setState('default');};return;}
+  var i=st==='notfound'?null:inv();
+  if(!i){root.innerHTML=card('fa-map-signs','bg-slate-100 text-slate-500','Error 404','We couldn\'t find that invoice.','The link may be wrong, or the invoice is not one of yours.',back);return;}
+  $('dt-crumb').textContent=i.invoiceNumber;$('dt-h1').textContent='Invoice '+i.invoiceNumber;document.title=i.invoiceNumber+' - Abstractvms Client Portal';
+  root.innerHTML='<div id="dt-banner"></div>'+head(i)+
+   '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">'+tile('Net','fa-file-invoice','text-blue bg-blue/10',S6.money(i.netTotal),'',null)+tile('VAT '+esc(i.vatRate)+'%','fa-percent','text-warning bg-warning/10',S6.money(i.vatTotal),'','border-l-warning')+tile('Total incl. VAT','fa-sterling-sign','text-success bg-success/10',S6.money(i.grossTotal),'','border-l-success')+'</div>'+
+   dispBlock(i)+lines(i)+held(i)+notes(i);
+  var d=$('dt-dispute');if(d)d.onclick=function(){dispute(i,{});};
+  root.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){if(b.disabled)return;page=+b.dataset.pg;draw();};});
+  root.querySelectorAll('[data-note]').forEach(function(b){b.onclick=function(){openNote(b.dataset.note,false);};});
+ }
+ function banner(html){var b=$('dt-banner');if(!b)return;b.innerHTML=html?'<div role="alert" class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm"><i class="fa-solid fa-rotate text-amber-600" aria-hidden="true"></i><p class="flex-1">'+html+'</p><button type="button" id="dt-reload" class="px-3 py-1.5 bg-white border border-amber-300 rounded-md text-sm font-semibold text-amber-900 hover:bg-amber-100">Reload</button></div>':'';if(html)$('dt-reload').onclick=function(){staged=null;S1.setState('default');};}
+ // the note's panel (/client/invoices/notes/:noteId as a panel of this page)
+ var panel=null;
+ function closeNote(){if(!panel)return;panel.remove();panel=null;noteId=null;var u=new URL(location.href);u.searchParams.delete('note');history.replaceState(null,'',u);}
+ function openNote(nid,loading){
+  closeNote();noteId=nid;var u=new URL(location.href);u.searchParams.set('note',nid);history.replaceState(null,'',u);
+  var n=S6.note(nid),last=document.activeElement;
+  panel=document.createElement('div');panel.innerHTML='<div data-scrim style="position:fixed;inset:0;background:rgba(15,26,62,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:55"></div>'+
+   '<section role="dialog" aria-modal="true" aria-labelledby="nt-t" class="fixed inset-y-0 right-0 z-[56] w-full sm:max-w-xl bg-white shadow-2xl flex flex-col">'+
+   '<div class="bg-navy text-white px-5 py-4 flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs text-white/60 uppercase tracking-wider font-semibold">'+(n?(n.kind==='debit'?'Debit note':'Credit note'):'Note')+'</p><h2 id="nt-t" class="text-lg font-sora font-semibold font-mono">'+(n?esc(n.noteNumber):'')+'</h2></div><button type="button" data-close class="w-9 h-9 flex items-center justify-center rounded-md text-white/80 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Close the note"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'+
+   '<div class="flex-1 overflow-y-auto p-5 space-y-5" id="nt-body"></div></section>';
+  document.body.appendChild(panel);
+  var body=panel.querySelector('#nt-body'),bar=function(w,h){return'<span class="s6-skel" style="width:'+w+';height:'+(h||'12px')+'" aria-hidden="true"></span>';};
+  if(loading||!n){body.innerHTML=loading?'<div class="space-y-4" aria-busy="true" aria-label="Loading the note">'+bar('40%','1.25rem')+'<div class="grid grid-cols-2 gap-4">'+bar('80%')+bar('70%')+bar('60%')+bar('75%')+'</div><table class="min-w-full"><tbody>'+S6.ui.skelRows(3,4)+'</tbody></table></div>':'<p class="text-sm text-gray-600">We couldn’t find that note.</p>';}
+  else{
+   var cur=S6.invoice(id);
+   var refs=n.invoiceIds.map(function(x,k){return x===(cur&&cur.id)?'<span class="font-mono">'+esc(n.invoiceNumbers[k])+'</span> (this invoice)':'<a class="font-mono text-blue hover:underline" href="client.money.invoice-detail.html?id='+encodeURIComponent(x)+'">'+esc(n.invoiceNumbers[k])+'</a>';}).join(', ');
+   body.innerHTML='<div class="flex flex-wrap items-center gap-2">'+S6.ui.noteBadge(n.status)+S6.ui.kind(n.kind)+'</div>'+
+    '<dl class="grid grid-cols-2 gap-4">'+fact('Issued',S6.date(n.issueDate))+fact('Adjusts',refs)+fact('Business unit',esc(n.orgNodeName))+fact('VAT',esc(S6.VAT[n.vatTreatment]||n.vatTreatment)+' · '+esc(n.vatRate)+'%')+'</dl>'+
+    '<div class="rounded-xl border border-gray-200 overflow-hidden"><div class="px-4 py-3 bg-gray-50 border-b border-gray-200"><h3 class="text-sm font-semibold text-navy">Lines</h3></div><ul class="divide-y divide-gray-100">'+
+    n.lines.map(function(l){return'<li class="px-4 py-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-medium text-navy font-sora">'+esc(l.candidateName)+' <span class="text-xs text-gray-500 font-mono font-manrope">'+esc(l.bookingReference)+'</span></p><p class="text-xs text-gray-500 mt-0.5">'+S6.dayDate(l.date)+' · '+esc(l.weekWorkedLabel)+' · '+esc(l.jobRoleWorkedTitle)+', '+esc(l.shiftName)+'</p><p class="text-xs text-gray-500">On <span class="font-mono">'+esc(l.originalInvoiceNumber)+'</span></p></div><p class="text-sm font-semibold s6-num '+(l.delta<0?'text-danger':'text-navy')+'">'+S6.money(l.delta,{signed:true})+'</p></div><p class="mt-2 text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded-md px-3 py-2"><span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-0.5">Reason</span>'+esc(l.reason)+'</p></li>';}).join('')+'</ul>'+
+    '<dl class="px-4 py-3 bg-gray-50 border-t border-gray-200 space-y-1.5 text-sm"><div class="flex justify-between"><dt class="text-gray-500">Net</dt><dd class="font-semibold text-navy s6-num">'+S6.money(n.netTotal)+'</dd></div><div class="flex justify-between"><dt class="text-gray-500">VAT '+esc(n.vatRate)+'%</dt><dd class="font-semibold text-navy s6-num">'+S6.money(n.vatTotal)+'</dd></div><div class="flex justify-between border-t border-gray-200 pt-1.5"><dt class="font-bold text-navy">Total incl. VAT</dt><dd class="font-bold text-navy font-sora s6-num">'+S6.money(n.grossTotal)+'</dd></div></dl></div>'+
+    '<div>'+S6.ui.doc({state:n.documentState,label:'Download PDF',file:n.noteNumber+'.pdf'})+'</div>';
+  }
+  panel.querySelector('[data-close]').onclick=function(){closeNote();if(last&&last.focus)last.focus();};
+  panel.querySelector('[data-scrim]').onclick=function(){closeNote();};
+  panel.addEventListener('keydown',function(e){if(e.key==='Escape'){closeNote();if(last&&last.focus)last.focus();}});
+  panel.querySelector('[data-close]').focus();
+ }
+ // the ConfirmDialog of a dispute (as on Invoices), with the reason's limit inline
+ function dispute(i,o){
+  o=o||{};var LIM=2000,last=document.activeElement;
+  var sc=document.createElement('div');sc.className='s1-scrim';sc.setAttribute('role','dialog');sc.setAttribute('aria-modal','true');sc.setAttribute('aria-labelledby','dp-t');sc.setAttribute('aria-describedby','dp-d');
+  sc.innerHTML='<div class="s1-dialog"><div class="s1-dlg-body"><div class="s1-dlg-icon" style="background:#fef2f2;color:#dc2626"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div><div style="flex:1;min-width:0"><h2 id="dp-t">Dispute '+esc(i.invoiceNumber)+'?</h2>'+
+   '<p id="dp-d" style="margin-top:6px">A dispute covers the whole invoice, '+S6.money(i.grossTotal)+' incl. VAT. You can\'t dispute part of it. Abstract is told at once and will contact you to resolve it.</p>'+
+   '<label class="s1-field"><span>Reason (required)</span><textarea id="dp-r" aria-describedby="dp-c dp-e" placeholder="What is wrong with this invoice?"></textarea></label>'+
+   '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><p id="dp-e" role="alert" style="font-size:12px;color:#b91c1c"></p><p id="dp-c" style="font-size:12px;color:#64748b;white-space:nowrap"></p></div></div></div>'+
+   '<div class="s1-dlg-foot"><button class="s1-btn" data-x>Cancel</button><button class="s1-btn s1-btn-danger" data-ok>Dispute invoice</button></div></div>';
+  document.body.appendChild(sc);
+  var r=sc.querySelector('#dp-r'),c=sc.querySelector('#dp-c'),e=sc.querySelector('#dp-e'),ok=sc.querySelector('[data-ok]');
+  function count(){var n=r.value.length;c.textContent=n.toLocaleString('en-GB')+' / 2,000';c.style.color=n>LIM?'#b91c1c':'#64748b';}
+  function err(m){e.textContent=m||'';r.setAttribute('aria-invalid',m?'true':'false');r.style.borderColor=m?'#f87171':'';}
+  function close(){sc.remove();if(last&&last.focus)last.focus();}
+  if(o.prefill)r.value=o.prefill;count();if(o.error)err(o.error);
+  r.addEventListener('input',function(){count();if(e.textContent)err('');});
+  sc.querySelector('[data-x]').onclick=close;sc.addEventListener('click',function(ev){if(ev.target===sc)close();});
+  sc.addEventListener('keydown',function(ev){if(ev.key==='Escape')close();if(ev.key==='Tab'){var f=[r,sc.querySelector('[data-x]'),ok];var k=f.indexOf(document.activeElement);if(ev.shiftKey&&k<=0){ev.preventDefault();f[f.length-1].focus();}else if(!ev.shiftKey&&k===f.length-1){ev.preventDefault();f[0].focus();}}});
+  ok.onclick=function(){var v=r.value.trim();if(!v){err('Give a reason for the dispute.');r.focus();return;}if(v.length>LIM){err('The reason can be up to 2,000 characters; this one has '+v.length.toLocaleString('en-GB')+'.');r.focus();return;}
+   ok.disabled=true;ok.innerHTML='<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Disputing…';
+   setTimeout(function(){close();
+    if(st==='conflict'){banner('<strong>'+esc(i.invoiceNumber)+' changed while you had it open:</strong> Abstract updated it. Reload to see the latest, then dispute it again if you still need to.');return;}
+    if(staged&&staged.id===i.id){staged.status='Disputed';staged.dispute={reason:v,by:'u-rachel',byName:'Rachel Green',at:S6.TODAY+'T10:05:00',party:'client'};}
+    else{try{S6.act.dispute(i.id,v);}catch(x){draw();banner(esc(x.message));return;}}
+    S1.toast('<strong>'+esc(i.invoiceNumber)+'</strong> is disputed. Abstract has been told and will contact you.','success');draw();},400);};
+  r.focus();
+ }
+ S3.onState(function(s){
+  var q2=new URLSearchParams(location.search),want=q2.get('note');
+  st=s;page=1;staged=null;closeNote();id=q2.get('id')||(s==='disputed'?'inv-40':s==='note'||s==='noteloading'?'inv-39':(s==='dispute'||s==='validation'||s==='conflict'||s==='agencyhidden'?'inv-41':((S6.invoices()[0]||{}).id||'inv-40')));
+  if(s==='dispute'||s==='validation'||s==='conflict'||s==='agencyhidden'){var i=S6.invoice(id)||S6.invoiceUnsent(id);if(i&&!canDispute(i)&&i.status!=='Disputed')staged=stage(i,'Sent');}
+  draw();
+  var cur=inv();
+  if(cur&&(s==='dispute'||s==='validation'))dispute(cur,s==='validation'?(function(){var t=new Array(69).join('The overtime on Wednesday 23 September was not authorised. ').slice(0,2041).trim();return{prefill:t,error:'The reason can be up to 2,000 characters; this one has '+t.length.toLocaleString('en-GB')+'.'};})():{});
+  if(cur&&s==='conflict')banner('<strong>'+esc(cur.invoiceNumber)+' changed while you had it open:</strong> Abstract updated it. Reload to see the latest, then dispute it again if you still need to.');
+  if(cur&&(s==='note'||s==='noteloading'))openNote(q2.get('note')||(cur.notes[0]&&cur.notes[0].id)||'cn-3',s==='noteloading');
+  else if(cur&&want)openNote(want,false);
+ });
+ noteId=q.get('note');
+ draw();
+})();
+</script>
+<script src="slice1-kit.js"></script>
+</body>
+</html>

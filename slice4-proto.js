@@ -233,6 +233,7 @@
       if (x.shiftId) { x.shiftName = S3.shiftName(b.clientId, x.shiftId); var si = SHIFT_INFO[x.shiftId] || {}; x.shiftStartTime = si.start; x.shiftEndTime = si.end; x.shiftStandardHours = si.hours; }
       if (x.coveredJobRoleId) x.coveredJobRoleTitle = S3.JOB_ROLES[x.coveredJobRoleId];
       x.effectiveJobRoleTitle = x.effectiveJobRoleId ? S3.JOB_ROLES[x.effectiveJobRoleId] : null;
+      if (e && e.manualBase) x.manualBase = e.manualBase;   // slice 6 seam
       if (e) { x.manualCharge = e.manualCharge; x.manualReason = e.manualReason; x.manualBy = e.manualBy; x.manualAt = e.manualAt; x.updatedAt = e.updatedAt; }
       out.push(x);
     });
@@ -279,9 +280,105 @@
     
     return { totals: totals, pending: pending };
   }
+  // ---------- slice 6 seam (slice 6 design pass, 2026-12-04; slice 6 TSD §3.3.8, §3.3.11, 6.5 TV-8, 6.6 TV-5) ----------
+  // Where slice6-proto.js is loaded and on (slice 6 mode or the full product): a week a run invoiced reads Invoiced, an
+  // adjusted one Adjusted (S6.tsStatus); an adjusted day reads its after-values, priced by this engine, so the week's totals
+  // follow (the old lines stay beside the new in the build; the prototype prices the current day). Slice 1-5 modes, and
+  // pages that do not load slice6-proto.js, read exactly as before.
+  var s6Preview = false;
+  function s6On() { return !!(window.S6 && S6.on && S6.tsStatus && S6.on()); }
+  function s6Closed(x) { return !!x && (x.status === 'Invoiced' || x.status === 'Adjusted'); }
+  function s6Apply(m, a) {
+    (a.days || []).forEach(function (dd) {
+      var af = dd.after, e = m[dd.date] || {};
+      if (!af || !af.dayStatus) { delete m[dd.date]; return; }
+      var n = Object.assign({}, e, { dayStatus: af.dayStatus, hours: af.dayStatus === 'Worked' ? af.hours : null, updatedAt: a.createdAt });
+      if (af.shiftId) { n.shiftId = af.shiftId; n.shiftDefaulted = false; }
+      if (af.manualCharge) { n.manualCharge = af.manualCharge; n.manualBase = af.manualBase; n.manualAgency = af.manualAgency || null; n.manualReason = 'Priced by hand in an adjustment: ' + a.reason; n.manualBy = a.createdByName || 'Abstract'; n.manualAt = a.createdAt; }
+      if (af.payOverride) n.payOverride = { value: af.payOverride, reason: a.reason, by: a.createdByName || 'Abstract', at: a.createdAt };
+      else if (af.payOverride === null) delete n.payOverride;
+      m[dd.date] = n;
+    });
+  }
+  // the adjustments of a week; on the client a demo adjustment's days are read from the store's event with their charge
+  // fields only (the client copy's S6.adjustments carries a stored adjustment without its days)
+  function s6Adj(tsId) {
+    var list = S6.adjustments(tsId); if (ABS) return list;
+    var evs = []; try { evs = JSON.parse(window.localStorage.getItem(S6.KEY) || '[]'); } catch (e) { /* blocked */ }
+    var pick = function (v) { v = v || {}; return { dayStatus: v.dayStatus || null, hours: v.hours || null, shiftName: v.shiftName || null, absencePay: v.absencePay || null, effectiveJobRoleTitle: v.effectiveJobRoleTitle || null }; };
+    return list.map(function (a) {
+      if (a.days) return a;
+      var ev = evs.filter(function (e) { return e.type === 'adjustment' && e.adj && e.adj.adjustmentId === a.adjustmentId; })[0]; if (!ev) return a;
+      a.days = (ev.adj.days || []).map(function (dd) { var af = dd.after || {}; return { date: dd.date, before: pick(dd.before), after: Object.assign(pick(af), { shiftId: af.shiftId || null, payOverride: af.payOverride || null, manualCharge: af.manualCharge || null }), chargeDelta: dd.chargeDelta }; });
+      return a;
+    });
+  }
+  function s6Days(t) {
+    if (!s6On()) return null; var adj = s6Adj(t.id); if (!adj.length) return null;
+    var m = JSON.parse(JSON.stringify(t.days));
+    adj.slice().sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; }).forEach(function (a) { s6Apply(m, a); });
+    return m;
+  }
+  function s6Dress(o, b, t, override) {
+    if (override || !s6On()) return;
+    var s = S6.tsStatus(t.id); if (!s) return;
+    o.status = s; o.invoicedStandIn = false;
+    var inv = S6.invoiceOfWeek ? S6.invoiceOfWeek(b.id, t.weekStart) : null;
+    o.invoice = inv ? { id: inv.id, number: inv.invoiceNumber, issueDate: inv.issueDate } : null;
+    o.invoicedAt = inv ? inv.issueDate + 'T14:00:00' : (o.invoicedAt || TODAY);
+    o.adjustments = s6Adj(t.id);
+  }
+  // a manual agency pay rate on an Agency-sourced adjusted day (the manual-price shape's agencyPayRate, TSD §3.3.8 rule 4)
+  function s6ManualAgency(o, m) {
+    if (o.source !== 'Agency-sourced') return;
+    o.days.forEach(function (y) {
+      var e = m[y.date]; if (!e || !e.manualAgency || y.pricingSource !== 'manual' || !y.cost) return;
+      var ac = 0; y.lines.forEach(function (l) { var r = Math.round(P(e.manualAgency) * Number(l.multiplier)); l.agencyPayRate = M(r); l.agencyCost = M(mul(r, H(l.hours))); ac += P(l.agencyCost); });
+      y.cost.agencyCost = M(ac); y.cost.abstractMargin = M(P(y.cost.clientCost) - ac);
+    });
+  }
+  window.S1_EXTRA_LABELS = Object.assign(window.S1_EXTRA_LABELS || {}, { noadjust: 'Without the adjust key', adjloading: 'Adjustments · loading', adjerror: 'Adjustments · error' });
+  function s6Desc(v) { if (!v || !v.dayStatus) return 'Not set'; return v.dayStatus + (v.hours ? ' ' + v.hours + ' h' : '') + (v.shiftName ? ' · ' + v.shiftName : '') + (v.absencePay ? ' · ' + v.absencePay : ''); }
+  function s6Banner(x) {
+    var inv = x.invoice, ag = x.source === 'Agency-sourced';
+    var link = inv ? '<a class="' + C.link + '" href="' + (ABS ? 'abstract' : 'client') + '.money.invoice-detail.html?id=' + esc(inv.id) + '">' + esc(inv.number) + '</a>' + ' (' + S3.fmtDate(inv.issueDate) + ')' : 'its client invoice';
+    var lead = x.status === 'Adjusted' ? '<strong>Adjusted</strong> after it was invoiced on ' + link + '.' : '<strong>Invoiced</strong> on ' + link + '.';
+    return ui3.banner('info', lead + (ABS ? ' The week is closed: a correction is an adjustment, and its difference rides the next run’s credit or debit note' + (ag ? ' and the agency’s next self-bill' : '') + '.' : ' Abstract corrects an invoiced week; a correction appears on a credit or debit note.'));
+  }
+  function s6DayNote(x, y, notes) {
+    var hit = null; (x.adjustments || []).forEach(function (a) { (a.days || []).forEach(function (dd) { if (dd.date === y.date) hit = { a: a, dd: dd }; }); });
+    if (!hit) return;
+    notes.push(ABS ? 'Adjusted after invoicing by ' + (hit.a.createdByName || 'Abstract') + ': was ' + s6Desc(hit.dd.before) : 'Adjusted by Abstract after invoicing: was ' + s6Desc(hit.dd.before));
+  }
+  // AdjustmentsPanel (TSD §3.3.11): variant 'abstract' or 'client' (the client reads charge differences only)
+  function s6Panel(x, st, retried) {
+    if (!s6Closed(x)) return '';
+    var list = (x.adjustments || []).slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }), body;
+    if (st === 'adjloading' && !retried) body = '<div class="flex flex-col gap-3" aria-busy="true" aria-label="Loading the adjustments">' + [0, 1].map(function () { return '<div class="flex flex-col gap-2 border border-slate-100 rounded-lg p-3"><span class="s6-skel" style="width:55%"></span><span class="s6-skel" style="width:85%"></span><span class="s6-skel" style="width:40%"></span></div>'; }).join('') + '</div>';
+    else if (st === 'adjerror' && !retried) body = '<div class="flex flex-col items-start gap-2 rounded-lg border border-red-100 bg-red-50 p-3" role="alert"><p class="text-sm font-semibold text-red-800"><i class="fa-solid fa-circle-exclamation mr-1.5" aria-hidden="true"></i>The adjustments couldn’t be loaded.</p><p class="text-xs text-red-700">Something went wrong on our side. The week itself is shown as it stands.</p><button type="button" data-s6-adj-retry class="' + C.sec + '"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</button></div>';
+    else if (!list.length) { if (x.status !== 'Adjusted') return ''; body = '<p class="text-sm text-slate-600">No adjustments.</p>'; }
+    else {
+      var next = S6.nextRun ? S6.nextRun() : null, nextTxt = next ? 'Rides the next run (' + S4.fmtDay(next.nextRunAt.slice(0, 10)) + ')' : 'Appears on the next credit or debit note';
+      var fig = function (label, p) { return p == null ? '' : '<div><dt class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">' + label + '</dt><dd class="text-sm font-bold tnum ' + (p < 0 ? 'text-red-700' : 'text-slate-900') + '">' + S6.money(p, { signed: true }) + '</dd></div>'; };
+      body = '<ol class="flex flex-col divide-y divide-slate-100">' + list.map(function (a) {
+        var note = a.noteId && S6.note ? S6.note(a.noteId) : null, noteWord = note ? (note.kind === 'debit' ? 'Debit note ' : 'Credit note ') : 'Note ';
+        var invOf = !ABS && S6.invoiceOfWeek ? S6.invoiceOfWeek(a.bookingId, a.weekStart) : null;
+        var carried = [];
+        if (a.noteId) carried.push('<a class="' + C.link + ' text-xs" href="' + (ABS ? 'abstract.money.credit-debit-notes.html?id=' + esc(a.noteId) : 'client.money.invoice-detail.html?id=' + esc(invOf ? invOf.id : '') + '&note=' + esc(a.noteId)) + '"><i class="fa-solid fa-file-invoice mr-1" aria-hidden="true"></i>' + (ABS ? '' : 'On ') + noteWord.toLowerCase().replace(/^./, function (c) { return ABS ? c.toUpperCase() : c; }) + esc(a.noteNumber) + '</a>');
+        if (ABS && a.agencySelfBillId) { var sb = S6.selfBill ? S6.selfBill(a.agencySelfBillId) : null; carried.push('<a class="' + C.link + ' text-xs" href="abstract.money.self-bill-detail.html?id=' + esc(a.agencySelfBillId) + '"><i class="fa-solid fa-file-invoice-dollar mr-1" aria-hidden="true"></i>Self-bill ' + esc(sb ? sb.selfBillNumber : a.agencySelfBillId) + '</a>'); }
+        if (!a.noteId) carried.push('<span class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>' + nextTxt + '</span>');
+        var ag = a.bookingSource === 'Agency-sourced';
+        return '<li class="py-3 first:pt-0 last:pb-0"><div class="flex flex-wrap items-baseline justify-between gap-2"><p class="text-xs text-slate-600">' + (ABS ? 'By ' + esc(a.createdByName || 'Abstract') : 'By Abstract') + ' on ' + S3.fmtDateTime(a.createdAt) + '</p><div class="flex flex-wrap gap-x-3 gap-y-1">' + carried.join('') + '</div></div>' +
+          ((a.days || []).length ? '<ul class="mt-1.5 flex flex-col gap-0.5">' + a.days.map(function (dd) { return '<li class="text-sm text-slate-800"><span class="font-semibold">' + fmtDay(dd.date) + ':</span> ' + esc(s6Desc(dd.before)) + ' <i class="fa-solid fa-arrow-right text-[10px] text-slate-400 mx-1" aria-label="changed to"></i> ' + esc(s6Desc(dd.after)) + '</li>'; }).join('') + '</ul>' : '<p class="text-sm text-slate-800 mt-1.5">' + (a.dates || [a.date]).map(fmtDay).join(', ') + '</p>') +
+          '<p class="text-sm text-slate-600 mt-1.5"><span class="sr-only">Reason: </span>“' + esc(a.reason) + '”</p>' +
+          '<dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2.5 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">' + fig('Charge', a.chargeDeltaTotal) + (ABS ? (ag ? fig('Agency pay', a.payDeltaTotal) : fig('Worker pay', a.workerPayDeltaTotal)) + fig('Margin', a.marginDeltaTotal) : '') + '</dl></li>';
+      }).join('') + '</ol>';
+    }
+    return '<section class="' + C.card + ' p-5" aria-labelledby="adj-t"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-3"><h2 id="adj-t" class="text-sm font-bold text-slate-900">Adjustments</h2><span class="text-xs text-slate-600">' + (ABS ? 'Corrections made after the week was invoiced; each difference is signed' : 'Corrections Abstract made after the week was invoiced, at charge rates') + '</span></div>' + body + '</section>';
+  }
   function dress(t, daysOverride) {
     var b = bookingOf(t); if (!b) return null;
-    var days = dressDays(t, b, daysOverride || t.days), pr = price(t, b, days);
+    var days = dressDays(t, b, daysOverride || s6Days(t) || t.days), pr = price(t, b, days);
     var o = { id: t.id, bookingId: b.id, bookingReference: b.reference, candidateId: b.candidateId, candidateName: b.candidateName, clientId: b.clientId, clientName: b.clientName, orgNodeId: b.orgNodeId, orgNodeName: b.orgNodeName, orgNodePath: b.orgNodePath, jobRoleId: b.jobRoleId, jobRoleTitle: b.jobRoleTitle, bookingShiftId: b.shiftId, bookingShiftName: b.shiftName, supplyingParty: 'Abstract', weekStart: t.weekStart, status: t.status, days: days, totals: pr.totals };
     
     o.submissionDeadline = deadlineFor(b.clientId, t.weekStart);
@@ -300,7 +397,8 @@
     o.events = (t.events || []).slice().sort(function (a, b2) { return a.at < b2.at ? 1 : -1; });
     o.versions = (t.approvals || []).length;
     o.currentPayStatementId = ABS && t.status === 'Approved' && t.approvals.length ? 'ps-' + t.id + '-v' + t.approvals.length : null;
-    if (window.S5 && S5.s4) S5.s4.dress(o, b, t);
+    if (window.S5 && S5.s4) { if (s6Preview) o.blank = true; S5.s4.dress(o, b, t); if (s6Preview) delete o.blank; }   // a slice 6 preview writes no agency snapshot
+    s6Dress(o, b, t, daysOverride);
     return o;
   }
   function own(b) { return !S3.clientId || b.clientId === S3.clientId; }
@@ -765,9 +863,10 @@
   S4.weekGridPage = function (host, p) {
     var st = p.state, ws = p.weekStart, clientId = p.clientId, sel = {}, preview = null, conflictMsg = null, results = null, pageNo = 1;
     // The client page filters by week and status only (TSD §3.3.11; ruled 2026-11-13, Ujjwal Sharma: no compliance filter for clients).
-    var TS_STATUSES = ['Draft', 'Submitted', 'Approved'], statusF = p.statusFilter && TS_STATUSES.indexOf(S3.param('status')) >= 0 ? S3.param('status') : '';
+    var TS_STATUSES = ['Draft', 'Submitted', 'Approved'].concat(s6On() ? ['Invoiced', 'Adjusted'] : []), statusF = p.statusFilter && TS_STATUSES.indexOf(S3.param('status')) >= 0 ? S3.param('status') : '';
     var weekHref = function (w) { return p.href(w) + (statusF ? '&status=' + encodeURIComponent(statusF) : ''); };
     var can = { edit: st !== 'readonly', submit: st !== 'readonly', changeRole: st !== 'readonly' && st !== 'nochangerole', overrideAbsence: ABS && st !== 'readonly', priceManually: ABS && st !== 'nobreakdown' && st !== 'readonly', approve: ABS && st !== 'readonly' };
+    can.adjust = ABS && s6On() && st !== 'readonly' && st !== 'noadjust';   // slice 6: timesheet:adjust (finance, operations)
     var ensured = [], pendingNow = [];
     function load() {
       var wk = S4.week(clientId, ws);
@@ -946,11 +1045,12 @@
       if (!x) { host.innerHTML = ui3.empty('fa-magnifying-glass', 'We can’t find that week', 'It may belong to another client, or the link is wrong.', '<a class="' + C.sec + '" href="' + (ABS ? 'abstract' : 'client') + '.timesheets.timesheets.html">Back to Timesheets</a>'); return; }
       document.getElementById('page-title').textContent = x.candidateName + ' · week of ' + fmtWeek(x.weekStart);
       var editable = can.edit && x.status === 'Draft' && !x.blank;
-      var act = '';
+      var act = '', canAdj = ABS && s6On() && st !== 'readonly' && st !== 'noadjust';
       if (x.blank) { host.innerHTML = '<div class="flex flex-col gap-4">' + ui3.crumbs(p.crumbs(x)) + ui3.banner('info', 'Nothing is entered for this week yet. Each booked day is blank until someone sets it; days outside the booking are locked as Not Booked.') + '<div class="' + C.card + ' overflow-hidden">' + gridHead('Weekly day-status grid · Mon–Sun', 'Week of ' + fmtWeek(x.weekStart)) + '<div class="p-3 border-b border-slate-100">' + ui.legend() + '</div><div class="relative overflow-x-auto"><table role="grid" aria-label="Days of the week" class="w-full border-separate" style="border-spacing:0;min-width:560px;table-layout:fixed"><thead><tr class="bg-slate-50">' + x.days.map(function (y) { return '<th scope="col" class="' + C.th + ' !px-1 text-center border-b border-slate-200">' + fmtDay(y.date) + '</th>'; }).join('') + '</tr></thead><tbody><tr>' + x.days.map(function (y) { return '<td class="px-1 py-2 align-top">' + ui.cell(y, {}) + '</td>'; }).join('') + '</tr></tbody></table></div></div>' + ui.summary([x], { single: true, title: 'This week' }) + '</div>'; return; }
       if (x.status === 'Draft' && can.submit) act += (x.unsetDates.length ? '<button type="button" id="w-rest" class="' + C.sec + '">Mark the rest Not Booked</button>' : '') + '<button type="button" id="w-submit" class="' + C.pri + '" style="' + C.priStyle + '">Submit</button>';
       
       var info = [];
+      if (s6Closed(x)) { info.push(s6Banner(x)); if (canAdj) act = '<button type="button" id="w-adjust" class="' + C.sec + '"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Adjust…</button>' + act; }   // slice 6
       if (x.status === 'Draft' && x.returnReason) info.push(ui3.banner('warning', '<strong>' + (x.returnKind === 'reopen' ? 'Reopened' : 'Returned to Draft') + '</strong> by ' + esc(actor(x.returnedBy)) + ' on ' + S3.fmtDateTime(x.returnedAt) + '. Reason: ' + esc(x.returnReason)));
       if (x.status === 'Submitted') info.push(ui3.banner('info', 'Submitted by ' + esc(actor(x.submittedBy)) + ' on ' + S3.fmtDateTime(x.submittedAt) + (x.submittedLate ? ', after the deadline' : '') + '. ' + (ABS ? 'Waiting for your approval: approve it, or return it to Draft with a reason.' : 'Abstract approves it, or returns it to Draft with a reason.')));
       if (x.status === 'Approved') info.push(ui3.banner('success', (x.approvalMode === 'automatic' ? 'Approved automatically when ' + esc(actor(x.submittedBy)) + ' submitted it' : 'Approved by ' + esc(actor(x.approvedBy))) + ' on ' + S3.fmtDateTime(x.approvedAt) + '.' + (ABS ? ' It can be reopened, with a reason, until it is invoiced.' : '')));
@@ -961,7 +1061,7 @@
       if (conflictMsg) info.push(ui3.banner('warning', conflictMsg));
       var head = '<div class="' + C.card + ' p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2">' + ui.badge(x.status) + ui.markers(x) + '</div><h2 class="text-xl font-bold text-slate-900 mt-1.5">' + esc(x.candidateName) + '</h2><p class="text-sm text-slate-600 mt-0.5"><a class="' + C.link + ' font-medium" href="' + (ABS ? 'abstract' : 'client') + '.bookings.booking-detail.html?id=' + x.bookingId + '">' + esc(x.bookingReference) + '</a> · ' + esc(x.jobRoleTitle) + ' · ' + esc(x.clientName) + ' · ' + esc(x.orgNodePath.join(' › ')) + '</p><p class="text-sm text-slate-600 mt-0.5">Week of ' + fmtWeek(x.weekStart) + ' · deadline ' + fmtDeadline(x.submissionDeadline) + ' · ' + (x.approvalSetting === 'optional' ? 'approved automatically at submission' : 'Abstract approves') + '</p></div><div class="flex flex-wrap gap-2">' + act + '</div></div></div>';
       var row = '<div class="' + C.card + ' overflow-hidden">' + gridHead('Weekly day-status grid · Mon–Sun', 'Week of ' + fmtWeek(x.weekStart)) + '<div class="p-3 border-b border-slate-100">' + ui.legend() + '</div><div class="relative overflow-x-auto"><table role="grid" aria-label="Days of the week" class="w-full border-separate" style="border-spacing:0;min-width:600px;table-layout:fixed"><thead><tr class="bg-slate-50">' + x.days.map(function (y) { return '<th scope="col" class="' + C.th + ' !px-1 text-center border-b border-slate-200' + (y.date === TODAY ? ' text-blue-700' : '') + '">' + fmtDay(y.date) + '</th>'; }).join('') + '<th scope="col" class="' + C.th + ' text-right border-b border-slate-200">Total</th></tr></thead><tbody><tr data-row="' + x.id + '">' + x.days.map(function (y) { return '<td class="px-1 py-2 align-top">' + ui.cell(y, { editable: editable, overridable: overridable(x, y, can), tsId: x.id, error: st === 'incomplete' && x.unsetDates.indexOf(y.date) >= 0 }) + '</td>'; }).join('') + '<td class="px-3 py-2 text-right align-top"><span class="block text-sm font-bold tnum">' + x.workedHours + ' h</span><span class="block text-[11px] text-slate-600 tnum">' + money(x.clientCost) + '</span></td></tr></tbody></table></div></div>';
-      host.innerHTML = '<div class="flex flex-col gap-4">' + ui3.crumbs(p.crumbs(x)) + info.join('') + head + row + '<div class="grid grid-cols-1 xl:grid-cols-3 gap-4"><div class="xl:col-span-2 flex flex-col gap-4">' + dayTable(x) + '</div><div class="flex flex-col gap-4">' + ui.summary([x], { single: true, nobreakdown: st === 'nobreakdown', title: 'This week' }) + (ABS && st !== 'noaudit' ? activity(x) : '') + '</div></div></div>';
+      host.innerHTML = '<div class="flex flex-col gap-4">' + ui3.crumbs(p.crumbs(x)) + info.join('') + head + row + '<div class="grid grid-cols-1 xl:grid-cols-3 gap-4"><div class="xl:col-span-2 flex flex-col gap-4">' + dayTable(x) + s6Panel(x, st, p._adjRetry) + '</div><div class="flex flex-col gap-4">' + ui.summary([x], { single: true, nobreakdown: st === 'nobreakdown', title: 'This week' }) + (ABS && st !== 'noaudit' ? activity(x) : '') + '</div></div></div>';
       wire(x);
     }
     function dayTable(x) {
@@ -980,6 +1080,7 @@
         if (y.absencePayOverride) notes.push('Overridden by Abstract');   // the marker only (slice 4 DR-S6): never the reason or who
         
         if (y.absenceComment) notes.push('Comment: ' + y.absenceComment);
+        s6DayNote(x, y, notes);   // slice 6
         if (y.pricingSource === 'manual') notes.push('Priced by hand by ' + actor(y.manualBy) + ': ' + y.manualReason);
         if (y.pricingState === 'pending manual pricing') notes.push('Waiting for manual pricing: no rate on the card');
         return notes;
@@ -1010,6 +1111,8 @@
       var on = function (i, f) { var e = host.querySelector('#' + i); if (e) e.onclick = f; };
       on('w-submit', function () { submitFlow(S4.timesheet(id), after); });
       on('w-rest', function () { restFlow(S4.timesheet(id), after); });
+      on('w-adjust', function () { S4.adjustDialog(S4.timesheet(id), after); });   // slice 6
+      host.querySelectorAll('[data-s6-adj-retry]').forEach(function (btn) { btn.onclick = function () { p._adjRetry = true; draw(); }; });
       
     }
     function after(info) { if (info && info.conflict) { p._c = true; conflictMsg = 'This week was changed elsewhere — your edit was re-applied. Check ' + esc(fmtDay(info.conflict)) + ' and save it again if it isn’t right.'; } draw(); }
@@ -1018,7 +1121,8 @@
     if (x0 && st === 'incomplete' && x0.status === 'Draft') submitFlow(x0, after);
     if (x0 && st === 'held' && x0.status === 'Draft') submitFlow(x0, after);
     
-    if (x0 && st === 'validation') { var yc = x0.days.filter(function (y) { return y.inRange && !y.future; })[0]; if (yc && x0.status === 'Draft') S4.dayDialog(x0, yc, can, after, { forceInvalid: true }); }
+    if (x0 && ABS && s6Closed(x0) && ['adjust', 'adjustprice', 'adjustnochange', 'validation', 'conflict'].indexOf(st) >= 0) S4.adjustDialog(x0, after, { state: st });   // slice 6
+    if (x0 && st === 'validation' && !(ABS && s6Closed(x0))) { var yc = x0.days.filter(function (y) { return y.inRange && !y.future; })[0]; if (yc && x0.status === 'Draft') S4.dayDialog(x0, yc, can, after, { forceInvalid: true }); }
     if (x0 && st === 'confconflict') { var rq = host.querySelector('[data-s5-req]'); if (rq) rq.click(); }
     return { redraw: draw };
   };
