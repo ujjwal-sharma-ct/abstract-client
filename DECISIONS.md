@@ -377,3 +377,12 @@ source `scripts/slice6-proto.src.js` and its builder changed for all three porta
    manager at London Gateway, who reads only the invoices billed to that unit's subtree — none, as Acme is billed as one
    organisation (R4-P-17); the detail's `disputed` is ACM-00039 disputed after payment, no longer the default's ACM-00040
    (R4-P-8). Hub links to earlier pages carry `s6=1` (R4-P-7).
+
+## 2026-12-05 — Slice 6 TSD review R5: the page fixes (re-read of R4's pass)
+
+From the slice 6 TSD review R5, the re-read of R4's fix pass (project-docs `review/slices/SLICE-6-TSD-REVIEW-R5-RECORD.md`,
+*Findings — the design pages* R5-P-1 to R5-P-9). Restyled, never redrawn: no card, chart or background removed.
+
+1. **Dates (R5-P-7).** `slice3-proto.js`'s date format prints *7 Oct 2026* in slice 6 mode (DN ruling 7), as Abstract's
+   copy; slices 1–5 keep the two-digit day.
+2. **Rebuilt.** `slice6-proto.js` rebuilt from the Abstract source (the Runs state-picker labels; no client-visible change).
